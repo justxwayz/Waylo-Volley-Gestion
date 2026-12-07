@@ -221,7 +221,7 @@ flowchart LR
   pr -- HTTP --> id
 ```
 
-Le tableau de bord ferait au moins 3 appels réseau par affichage ; une « présence » référence un membre et une séance qui vivent dans d'autres bases (cohérence à gérer à la main). Pour 14 joueurs et une poignée d'utilisateurs, c'est un coût sans bénéfice.
+Le tableau de bord ferait au moins 3 appels réseau par affichage ; une « présence » référence un membre et une séance qui vivent dans d'autres bases (cohérence à gérer à la main). Pour un club de cette taille et une poignée d'utilisateurs, c'est un coût sans bénéfice.
 
 ## 7. Recommandation
 
