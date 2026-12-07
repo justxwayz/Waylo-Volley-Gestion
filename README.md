@@ -21,7 +21,7 @@ postes / types de séance / présence à 4 statuts). Les données de démonstrat
 ### Comptes et données de démonstration (`db/02-seed.sql`, à ne pas utiliser en vrai usage)
 
 Un club fictif complet : 14 joueurs (passeurs, réceptionneurs-attaquants, centraux, pointus, libéros) avec numéro de maillot,
-1 admin, 2 coachs, ~35 séances (entraînements techniques, préparation physique, jeu collectif, matchs) autour de la date de création
+1 admin, 2 coachs, 43 séances (entraînements techniques, préparation physique, jeu collectif, matchs) autour de la date de création
 de la base, avec présences pointées (présent / en retard / absent / excusé) et réponses annoncées, plus 7 événements avec inscriptions.
 Les dates sont **relatives à la semaine de création** : la démo reste d'actualité.
 
