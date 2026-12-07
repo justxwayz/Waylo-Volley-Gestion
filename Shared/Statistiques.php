@@ -19,6 +19,31 @@ final class Statistiques
         return self::tauxSelon($db, 'AND m.role = \'membre\' AND m.actif = 1', [], $now);
     }
 
+    /**
+     * Taux de présence de chaque joueur actif en UNE requête. @return array<int,array{etait_la:int,absents:int,excuses:int,pointees:int,taux:?int}>
+     */
+    public static function tauxParJoueur(PDO $db, DateTimeImmutable $now): array
+    {
+        $s = $db->prepare(
+            'SELECT p.membre_id, p.presence_reelle AS statut, COUNT(*) AS n
+             FROM presence p JOIN seance s ON s.id = p.seance_id JOIN membre m ON m.id = p.membre_id
+             WHERE s.statut = \'prevue\' AND s.debut < :now AND p.presence_reelle IS NOT NULL AND m.role = \'membre\' AND m.actif = 1
+             GROUP BY p.membre_id, p.presence_reelle'
+        );
+        $s->execute([':now' => $now->format('Y-m-d H:i:s')]);
+        $c = [];
+        foreach ($s->fetchAll() as $r) {
+            $c[(int)$r['membre_id']][$r['statut']] = (int)$r['n'];
+        }
+        $out = [];
+        foreach ($c as $id => $x) {
+            $la = ($x['present'] ?? 0) + ($x['retard'] ?? 0);
+            $out[$id] = ['etait_la' => $la, 'absents' => $x['absent'] ?? 0, 'excuses' => $x['excuse'] ?? 0,
+                'pointees' => $la + ($x['absent'] ?? 0) + ($x['excuse'] ?? 0), 'taux' => Regles::taux($la, $x['absent'] ?? 0)];
+        }
+        return $out;
+    }
+
     private static function tauxSelon(PDO $db, string $filtre, array $params, DateTimeImmutable $now): array
     {
         $s = $db->prepare(

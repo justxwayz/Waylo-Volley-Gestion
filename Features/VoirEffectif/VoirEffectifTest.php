@@ -1,0 +1,20 @@
+<?php
+$db = TestDb::make();
+$now = new DateTimeImmutable('2026-12-07 09:30:00');
+$p1 = TestDb::membre($db, 'Zoé Passeuse', 'membre', 1, 'x', 'passeur', 7);
+$c1 = TestDb::membre($db, 'Max Central', 'membre', 1, 'x', 'central', 4);
+$c2 = TestDb::membre($db, 'Ana Centrale', 'membre', 1, 'x', 'central', 12);
+TestDb::membre($db, 'Sans Poste');
+TestDb::membre($db, 'Parti', 'membre', 0, 'x', 'libero', 1);
+TestDb::membre($db, 'Coach Cathy', 'coach');
+$s = TestDb::seance($db, '2026-12-01 20:00:00');
+$db->exec("INSERT INTO presence (membre_id,seance_id,reponse,reponse_le,presence_reelle) VALUES ($p1,$s,'present','x','present'), ($c1,$s,'absent','x','absent')");
+$h = new VoirEffectifHandler($db);
+$d = $h->handle($now);
+T::check(array_column($d['joueurs'], 'nom') === ['Zoé Passeuse', 'Max Central', 'Ana Centrale', 'Sans Poste'], 'tri par poste (passeur d\'abord, sans poste en dernier) puis numéro');
+T::check($d['total'] === 4 && $d['comptes']['central'] === 2, 'joueurs actifs uniquement (ni inactif, ni coach), comptes par poste');
+T::check($d['joueurs'][0]['stats']['taux'] === 100 && $d['joueurs'][1]['stats']['taux'] === 0 && $d['joueurs'][2]['stats']['taux'] === null, 'taux de présence par joueur (null = jamais pointé)');
+T::check(count($h->handle($now, 'central')['joueurs']) === 2 && count($h->handle($now, 'nimporte')['joueurs']) === 4, 'filtre par poste ; poste invalide ignoré');
+T::check(array_column($d['staff'], 'nom') === ['Coach Cathy'], 'encadrement listé');
+$html = Router::dispatch(TestDb::ctx($db, ['id' => $p1, 'nom' => 'Zoé', 'role' => 'membre'], '2026-12-07 09:30:00'), 'effectif')->body;
+T::check(str_contains($html, 'class="joueur"') && str_contains($html, 'Encadrement') && str_contains($html, '?p=joueur&amp;id=') === false && str_contains($html, '?p=joueur&id='), 'page : cartes joueurs + encadrement');
