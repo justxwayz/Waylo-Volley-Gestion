@@ -7,7 +7,7 @@ return [
             if (!$d) {
                 return Response::html(Layout::page($c, 'Événement introuvable', '<p>Cet événement n\'existe pas.</p>'), 404);
             }
-            return Response::html(Layout::page($c, 'Événement', VoirDetailEvenementView::render($c, $d)));
+            return Response::html(Layout::page($c, 'Événement', VoirDetailEvenementView::render($c, $d), ['entete' => false]));
         },
     ],
 ];

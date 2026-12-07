@@ -24,7 +24,7 @@ final class ListerMembresHandler
 
         // LIMIT/OFFSET : entiers déjà contrôlés, injectés tels quels (pas de souci avec les requêtes préparées MySQL)
         $s = $this->db->prepare(
-            'SELECT id, nom, email, role, actif FROM membre' . $where . ' ORDER BY actif DESC, nom ASC, id ASC LIMIT ' . $parPage . ' OFFSET ' . $offset
+            'SELECT id, nom, email, role, actif, poste, numero_maillot FROM membre' . $where . ' ORDER BY actif DESC, nom ASC, id ASC LIMIT ' . $parPage . ' OFFSET ' . $offset
         );
         $s->execute($params);
         return ['membres' => $s->fetchAll(), 'page' => $page, 'pages' => $pages, 'total' => $total, 'par_page' => $parPage];

@@ -14,7 +14,7 @@ return [
                 $c->session->flash($r['ok'] ? 'Pointage enregistré.' : $r['erreur'], $r['ok'] ? 'ok' : 'ko');
                 return Response::redirect('?p=seance/pointage&id=' . $id);
             }
-            return Response::html(Layout::page($c, 'Pointage', PointerPresenceReelleView::form($c, $f)));
+            return Response::html(Layout::page($c, 'Pointage', PointerPresenceReelleView::form($c, $f), ['surtitre' => 'Séance du ' . Html::dateFr($f['seance']['debut'])]));
         },
     ],
 ];

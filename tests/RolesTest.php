@@ -19,6 +19,6 @@ foreach (['membres', 'membre/ajouter', 'seance/creer', 'seance/modifier', 'membr
     T::check($statut($p) === 403 || Router::dispatch(TestDb::ctx($db, $u, '2026-03-13 12:00:00', ['csrf' => 'x'], $get), $p)->status === 403, "coach : $p refusé (403)");
 }
 $html = Router::dispatch(TestDb::ctx($db, $u, '2026-03-10 12:00:00', [], $get), 'seance')->body;
-T::check(str_contains($html, 'Pointage') && !str_contains($html, 'Annuler la séance') && !str_contains($html, '>Modifier<'), 'fiche séance : le coach voit Participants/Pointage, pas Modifier/Annuler');
+T::check(str_contains($html, 'Participants') && !str_contains($html, 'Annuler la séance') && !str_contains($html, '>Modifier<'), 'fiche séance : le coach voit Participants/Pointage, pas Modifier/Annuler');
 $ajout = (new AjouterMembreHandler($db))->handle('Coach2', 'coach2@test.local', 'coach', '', new DateTimeImmutable('2026-03-10'));
 T::check($ajout['ok'], 'AjouterMembre accepte le rôle coach');

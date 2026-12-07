@@ -15,14 +15,14 @@ T::check($h->handle(999, $alice, new DateTimeImmutable('2026-03-10')) === null, 
 
 $ctx = TestDb::ctx($db, ['id' => $alice, 'nom' => 'Alice', 'role' => 'membre'], get: ['id' => $s]);
 $html = Router::dispatch($ctx, 'seance')->body;
-T::check(str_contains($html, 'Je viens') && !str_contains($html, 'Administration'), 'membre : boutons de réponse, pas de bloc admin');
+T::check(str_contains($html, 'Je viens') && !str_contains($html, 'Annuler la séance') && !str_contains($html, 'Participants'), 'membre : boutons de réponse, pas d\'actions d\'administration');
 $ctxA = TestDb::ctx($db, ['id' => 99, 'nom' => 'Admin', 'role' => 'admin'], get: ['id' => $s]);
-T::check(str_contains(Router::dispatch($ctxA, 'seance')->body, 'Administration'), 'admin : bloc administration visible');
+T::check(str_contains(Router::dispatch($ctxA, 'seance')->body, 'Annuler la séance') && str_contains(Router::dispatch($ctxA, 'seance')->body, 'Modifier'), 'admin : actions d\'administration visibles');
 
 $db->exec("INSERT INTO presence (membre_id,seance_id,reponse,reponse_le,presence_reelle) VALUES (99,$s,NULL,NULL,'present')");
 $d2 = $h->handle($s, $alice, new DateTimeImmutable('2026-03-10 12:00:00'));
 T::check(array_keys($d2['compteurs']) === ['present', 'absent', 'peut_etre'], 'une ligne de pointage sans réponse n\'est pas comptée');
 
 $coachHtml = Router::dispatch(TestDb::ctx($db, ['id' => 77, 'nom' => 'Coach', 'role' => 'coach'], get: ['id' => $s]), 'seance')->body;
-T::check(str_contains($coachHtml, 'export/presences&seance=' . $s), 'coach : lien d\'export CSV de la séance');
+T::check(str_contains($coachHtml, 'export/presences&amp;seance=' . $s), 'coach : lien d\'export CSV de la séance');
 T::check(!str_contains($html, 'export/presences'), 'membre : pas de lien d\'export');

@@ -7,7 +7,7 @@ return [
             if (!$d) {
                 return Response::html(Layout::page($c, 'Séance introuvable', '<p>Cette séance n\'existe pas.</p>'), 404);
             }
-            return Response::html(Layout::page($c, 'Séance', VoirDetailSeanceView::render($c, $d)));
+            return Response::html(Layout::page($c, 'Séance', VoirDetailSeanceView::render($c, $d), ['entete' => false]));
         },
     ],
 ];

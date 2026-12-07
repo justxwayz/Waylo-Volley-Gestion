@@ -24,4 +24,25 @@ final class Postes
         }
         return "CASE $colonne$cases ELSE 99 END";
     }
+
+    /** "" => null ; poste connu => poste ; sinon false. */
+    public static function normaliser(mixed $v): string|null|false
+    {
+        $v = is_string($v) ? trim($v) : $v;
+        if ($v === null || $v === '') {
+            return null;
+        }
+        return self::estValide((string)$v) ? (string)$v : false;
+    }
+
+    /** "" => null ; entier 1..99 => entier ; sinon false. */
+    public static function numero(mixed $v): int|null|false
+    {
+        $v = is_string($v) ? trim($v) : $v;
+        if ($v === null || $v === '') {
+            return null;
+        }
+        $n = filter_var($v, FILTER_VALIDATE_INT);
+        return $n !== false && $n >= 1 && $n <= 99 ? $n : false;
+    }
 }
