@@ -7,7 +7,7 @@ return [
             $id = (int)($c->get['id'] ?? 0);
             $f = $h->formulaire($id);
             if (!$f) {
-                return Response::html(Layout::page($c, 'Séance introuvable', '<p>Cette séance n\'existe pas.</p>'), 404);
+                return Response::html(Layout::page($c, 'Séance introuvable', Ui::carte(Ui::vide('Cette séance n\'existe pas.', 'info', Ui::bouton('Retour au calendrier', 'secondaire', '?p=calendrier')))), 404);
             }
             if ($c->isPost()) {
                 $r = $h->handle($id, (array)($c->post['statut'] ?? []), $c->now);

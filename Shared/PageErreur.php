@@ -20,13 +20,17 @@ final class PageErreur
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$titre - Waylo Volley</title>
-<style>body{font-family:system-ui,sans-serif;background:#0C111F;color:#e8edf5;margin:0}main{max-width:640px;margin:12vh auto;padding:0 1rem}.carte{background:#20293A;border-radius:12px;padding:1.5rem}h1{margin-top:0}.muted{color:#9aa7bd}a{color:#3eadf2}pre{white-space:pre-wrap;background:#141b2c;padding:.6rem;border-radius:8px}</style>
+<style>html{--marine:#0b2545;--azur:#3eadf2}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f5f8;color:#1c2431;margin:0}
+main{max-width:560px;margin:14vh auto;padding:0 1rem}.carte{background:#fff;border:1px solid #dfe4ec;border-top:6px solid var(--azur);border-radius:12px;padding:1.6rem;box-shadow:0 2px 8px rgba(11,37,69,.08)}
+.marque{font:italic 800 1rem system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--azur);margin:0 0 .6rem}h1{margin:0 0 .5rem;font:italic 800 1.9rem/1.1 "Arial Narrow",system-ui,sans-serif;text-transform:uppercase;color:var(--marine)}
+.muted{color:#5d6879}a.btn{display:inline-block;background:#1769b8;color:#fff;text-decoration:none;font-weight:600;padding:.5rem 1rem;border-radius:8px}pre{white-space:pre-wrap;background:#f3f5f8;padding:.6rem;border-radius:8px}</style>
 </head>
 <body><main><div class="carte" role="alert">
+<p class="marque">Waylo Volley</p>
 <h1>$titre</h1>
 <p>$message</p>
 $conseil
-<p><a href="">Réessayer</a></p>
+<p><a class="btn" href="">Réessayer</a></p>
 $detail
 </div></main></body>
 </html>
