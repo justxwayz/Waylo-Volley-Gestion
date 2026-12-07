@@ -21,7 +21,7 @@ final class VoirDetailSeanceView
         if (Roles::atteint($role, 'admin') && !$annulee && !$passee) {
             $actions .= Ui::bouton('Modifier', 'secondaire', '?p=seance/modifier&id=' . $id, 'crayon');
         }
-        if (Roles::atteint($role, 'admin') && $s['statut'] === 'prevue') {
+        if (Roles::atteint($role, 'admin') && $s['statut'] === 'prevue' && !$passee) {
             $actions .= '<form method="post" action="?p=seance/annuler&id=' . $id . '" class="inline" data-confirm="Annuler cette séance ? Les joueurs ne pourront plus répondre.">' . $csrf
                       . '<button class="btn btn-danger">Annuler la séance</button></form>';
         }

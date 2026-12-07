@@ -5,7 +5,7 @@ final class Icones
     private const TRACES = [
         'accueil'   => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
         'calendrier'=> '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
-        'ballon'    => '<circle cx="12" cy="12" r="9"/><path d="M12 3c3 3 4 6 4 9s-1 6-4 9M12 3c-3 3-4 6-4 9s1 6 4 9M3.5 9c5 1 12 1 17 0M3.5 15c5-1 12-1 17 0"/>',
+        'ballon'    => '<circle cx="12" cy="12" r="9"/><path d="M12 3c-1.4 4.4.2 7.8 4.8 9.8"/><path d="M12 3c-1.4 4.4.2 7.8 4.8 9.8" transform="rotate(120 12 12)"/><path d="M12 3c-1.4 4.4.2 7.8 4.8 9.8" transform="rotate(240 12 12)"/>',
         'equipe'    => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.3c2 .7 3.5 2.6 3.5 5.7"/>',
         'trophee'   => '<path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 21h8M9.5 18h5"/>',
         'coche'     => '<path d="M4 12.5l5 5L20 6.5"/>',
