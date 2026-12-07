@@ -2,7 +2,7 @@
 return [
     'evenement/creer' => [
         'role' => 'admin',
-        'menu' => ['label' => 'Nouvel événement', 'ordre' => 32],
+        'menu' => ['label' => 'Nouvel événement', 'ordre' => 32, 'groupe' => 'Gestion', 'icone' => 'plus'],
         'run' => function (Context $c): Response {
             if (!$c->isPost()) {
                 return Response::html(Layout::page($c, 'Nouvel événement', CreerEvenementView::form($c)));

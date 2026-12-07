@@ -2,7 +2,7 @@
 return [
     'membres' => [
         'role' => 'admin',
-        'menu' => ['label' => 'Membres', 'ordre' => 40],
+        'menu' => ['label' => 'Membres', 'ordre' => 40, 'groupe' => 'Gestion', 'icone' => 'equipe'],
         'run' => function (Context $c): Response {
             $q = (string)($c->get['q'] ?? '');
             $d = (new ListerMembresHandler($c->db))->handle($q, (int)($c->get['page'] ?? 1));

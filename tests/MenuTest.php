@@ -25,7 +25,7 @@ T::check(array_column(Menu::pour($coach, $faux), 'label') === ['Z coach'], 'coac
 T::check(array_column(Menu::pour($admin, $faux), 'label') === ['Y admin', 'Z coach'], 'admin : trié par ordre');
 
 $db = TestDb::make();
-$html = Router::dispatch(TestDb::ctx($db, $admin, get: ['m' => '2026-03']), 'calendrier')->body;
+$html = Router::dispatch(TestDb::ctx($db, $admin, get: ['p' => 'calendrier', 'm' => '2026-03']), 'calendrier')->body;
 T::check(str_contains($html, '?p=membres') && str_contains($html, 'aria-current="page"') && str_contains($html, 'Déconnexion'), 'layout : menu admin + lien actif + déconnexion');
 $htmlM = Router::dispatch(TestDb::ctx($db, $membre, get: ['m' => '2026-03']), 'calendrier')->body;
 T::check(!str_contains($htmlM, '?p=membres'), 'layout : le membre ne voit pas le lien Membres');

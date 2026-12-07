@@ -2,7 +2,7 @@
 return [
     'profil' => [
         'role' => 'membre',
-        'menu' => ['label' => ':nom', 'ordre' => 90],
+        'menu' => ['label' => ':nom', 'ordre' => 90, 'groupe' => 'Mon espace', 'icone' => 'utilisateur'],
         'run' => function (Context $c): Response {
             $h = new ModifierMonProfilHandler($c->db);
             $id = $c->user()['id'];

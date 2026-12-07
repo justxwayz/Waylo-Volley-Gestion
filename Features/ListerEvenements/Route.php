@@ -2,7 +2,7 @@
 return [
     'evenements' => [
         'role' => 'membre',
-        'menu' => ['label' => 'Événements', 'ordre' => 15],
+        'menu' => ['label' => 'Événements', 'ordre' => 15, 'groupe' => 'Club', 'icone' => 'trophee'],
         'run' => function (Context $c): Response {
             $passes = !empty($c->get['passes']);
             $liste = (new ListerEvenementsHandler($c->db))->handle($c->user()['id'], $c->now, $passes);

@@ -2,7 +2,7 @@
 return [
     'export/presences' => [
         'role' => 'coach',
-        'menu' => ['label' => 'Export présences', 'ordre' => 60],
+        'menu' => ['label' => 'Export présences', 'ordre' => 60, 'groupe' => 'Gestion', 'icone' => 'telecharger'],
         'run' => function (Context $c): Response {
             $seance = isset($c->get['seance']) && $c->get['seance'] !== '' ? (int)$c->get['seance'] : null;
             $r = (new ExporterPresencesHandler($c->db))->handle($seance, $c->get['mois'] ?? null);

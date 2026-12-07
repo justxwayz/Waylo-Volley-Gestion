@@ -1,31 +1,242 @@
-:root { --bg:#0C111F; --card:#20293A; --accent:#3eadf2; --text:#e8edf5; --muted:#9aa7bd; --ok:#2fbf71; --ko:#e0556b; }
-* { box-sizing: border-box; }
-body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
-header { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between; padding:.8rem 1.2rem; background:var(--card); }
-nav { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; }
-a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-main { max-width:900px; margin:1.5rem auto; padding:0 1rem; }
-h1 { font-size:1.6rem; } h2 { font-size:1.2rem; color:var(--muted); }
-.card { background:var(--card); border-radius:10px; padding:1rem; margin:.6rem 0; }
-.flash { padding:.6rem 1rem; border-radius:8px; background:#1f3a2c; } .flash.ko { background:#4a2230; } .flash.alerte { background:#5a4210; border:1px solid #e0a82e; font-weight:600; }
-input, select, button, textarea { font:inherit; padding:.5rem .7rem; border-radius:8px; border:1px solid #3a4660; background:#141b2c; color:var(--text); }
-button, .btn { background:var(--accent); color:#06121f; border:0; cursor:pointer; font-weight:600; padding:.5rem .9rem; border-radius:8px; display:inline-block; }
-button.sec { background:#33405a; color:var(--text); } button.ko { background:var(--ko); color:#fff; }
-form.inline { display:inline; } label { display:block; margin:.6rem 0 .2rem; color:var(--muted); }
-table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid #2c3750; }
-.tag { padding:.1rem .5rem; border-radius:99px; font-size:.8rem; background:#33405a; } .tag.present { background:var(--ok); color:#04170d; } .tag.absent { background:var(--ko); } .tag.annulee { background:#6b4a1f; }
-.muted { color:var(--muted); }
+/* Waylo Volley - identité visuelle de club.
+   Bleu unique (marine + azur), neutres chauds, typographie sportive (italique gras en capitales pour les titres et chiffres).
+   Les statuts se distinguent par une icône ET une teinte, jamais par la couleur seule. */
+:root {
+  --marine:#0b2545; --marine-2:#13315c; --azur:#3eadf2; --bleu:#1769b8; --bleu-fonce:#0f4f8f; --bleu-pale:#e6f2fc; --bleu-pale-2:#cfe6f9;
+  --fond:#f3f5f8; --blanc:#fff; --trait:#dfe4ec; --trait-fort:#c5ccd8; --texte:#1c2431; --discret:#5d6879; --tres-discret:#8a94a4;
+  --ok:#1e7b52; --ok-fond:#e3f3ea; --attention:#9a6200; --attention-fond:#fbf0d9; --danger:#b3263e; --danger-fond:#fbe8eb;
+  --rayon:10px; --ombre:0 1px 2px rgba(11,37,69,.06), 0 2px 8px rgba(11,37,69,.05);
+  --police:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --sport:"Barlow Condensed","Arial Narrow","Helvetica Neue",Impact,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.5 var(--police);background:var(--fond);color:var(--texte)}
+a{color:var(--bleu);text-decoration:none} a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;line-height:1.15}
+.ico{flex:none;vertical-align:-3px}
+:focus-visible{outline:2px solid var(--azur);outline-offset:2px}
+.muted{color:var(--discret)} .petit{font-size:.85rem}
 
-/* Calendrier en grille (grand écran) / liste (petit écran) */
-main:has(.cal-grille) { max-width: 1100px; }
-.cal-grille { display:grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap:4px; }
-.cal-entete { text-align:center; color:var(--muted); font-size:.85rem; padding:.3rem 0; }
-.cal-case { background:var(--card); border-radius:8px; min-height:92px; padding:4px; display:flex; flex-direction:column; gap:3px; overflow:hidden; }
-.cal-case.vide { background:transparent; } .cal-case.aujourdhui { outline:2px solid var(--accent); }
-.cal-num { font-size:.8rem; color:var(--muted); }
-.chip { display:block; font-size:.75rem; padding:2px 5px; border-radius:5px; background:#33405a; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-decoration:none; }
-.chip.present { background:var(--ok); color:#04170d; } .chip.absent { background:var(--ko); color:#fff; } .chip.peut_etre { background:#e0a82e; color:#201600; }
-.chip.annulee { text-decoration:line-through; opacity:.6; } .chip.evt { background:#2b6cb0; color:#fff; }
-.tag.evt { background:#2b6cb0; color:#fff; } .tag.peut_etre { background:#e0a82e; color:#201600; }
-.cal-liste { display:none; }
-@media (max-width: 760px) { .cal-grille, .cal-legende { display:none; } .cal-liste { display:block; } }
+/* ---------- Structure : menu latéral + contenu ---------- */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.lateral{background:var(--marine);color:#cfdcee;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;
+  background-image:linear-gradient(transparent 0 calc(100% - 140px),rgba(62,173,242,.08) 100%)}
+.marque{display:flex;align-items:center;gap:.65rem;padding:1.15rem 1.2rem 1rem;color:#fff;text-decoration:none!important}
+.marque-logo{width:38px;height:38px;border-radius:10px;background:var(--azur);color:var(--marine);display:grid;place-items:center}
+.marque b{font:italic 800 1.3rem/1 var(--sport);letter-spacing:.04em;text-transform:uppercase;display:block}
+.marque small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#8fb0d6}
+.lateral nav{padding:.4rem .7rem 1rem;flex:1}
+.nav-groupe{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#7f9cc0;padding:1rem .6rem .35rem}
+.lateral nav a{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:8px;color:#cfdcee;font-weight:500;margin:1px 0;text-decoration:none}
+.lateral nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.lateral nav a[aria-current=page]{background:rgba(62,173,242,.18);color:#fff;box-shadow:inset 3px 0 0 var(--azur)}
+.lateral-bas{padding:.9rem 1.2rem 1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:.85rem}
+.lateral-bas .qui{display:flex;align-items:center;gap:.6rem;color:#fff;margin-bottom:.6rem}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--marine-2);border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#fff}
+.lateral-bas small{color:#8fb0d6;display:block}
+.lateral-bas button{background:none;border:1px solid rgba(255,255,255,.25);color:#cfdcee;border-radius:8px;padding:.35rem .7rem;font:inherit;cursor:pointer;display:inline-flex;gap:.45rem;align-items:center}
+.lateral-bas button:hover{background:rgba(255,255,255,.08);color:#fff}
+.barre-mobile{display:none}
+#nav-toggle{position:absolute;opacity:0;pointer-events:none}
+.contenu{padding:1.6rem 2rem 3rem;max-width:1180px;width:100%}
+.contenu.etroit{max-width:760px}
+
+/* ---------- Titres de page ---------- */
+.page-entete{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.3rem}
+.surtitre{margin:0 0 .3rem;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bleu);font-weight:700}
+.page-entete h1{font:italic 800 2.2rem/1.05 var(--sport);text-transform:uppercase;letter-spacing:.02em;color:var(--marine);padding-bottom:.55rem;position:relative}
+.page-entete h1::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:4px;background:var(--azur);transform:skewX(-24deg)}
+.page-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+h2{font-size:1.02rem;font-weight:700;color:var(--marine)}
+.page-entete+.page-entete{margin-top:0}
+main h1:not(.page-entete h1){font:italic 800 2rem/1.1 var(--sport);text-transform:uppercase;color:var(--marine);margin-bottom:1rem}
+
+/* ---------- Cartes ---------- */
+.carte,.card{background:var(--blanc);border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:1.1rem 1.2rem;margin:0 0 1rem}
+.carte-entete{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:.8rem}
+.carte-entete h2{font:italic 800 1.15rem/1 var(--sport);text-transform:uppercase;letter-spacing:.04em}
+.grille-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grille-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grille-dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1rem;align-items:start}
+
+/* ---------- Boutons ---------- */
+.btn,button{font:inherit;font-weight:600;border-radius:8px;padding:.5rem .95rem;border:1px solid transparent;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;text-decoration:none!important;line-height:1.2}
+.btn-primaire,button:not([class]){background:var(--bleu);color:#fff}
+.btn-primaire:hover,button:not([class]):hover{background:var(--bleu-fonce)}
+.btn-secondaire,button.sec{background:#fff;color:var(--marine);border-color:var(--trait-fort)} .btn-secondaire:hover,button.sec:hover{background:var(--bleu-pale);border-color:var(--azur)}
+.btn-discret{background:transparent;color:var(--bleu);padding:.4rem .6rem} .btn-discret:hover{background:var(--bleu-pale)}
+.btn-danger,button.ko{background:#fff;color:var(--danger);border-color:#e3b3bb} .btn-danger:hover,button.ko:hover{background:var(--danger-fond)}
+.btn-petit{padding:.28rem .6rem;font-size:.85rem}
+form.inline{display:inline}
+
+/* ---------- Formulaires ---------- */
+label{display:block;margin:.85rem 0 .3rem;font-weight:600;font-size:.88rem;color:var(--marine)}
+label.option{display:inline-flex;align-items:center;gap:.4rem;font-weight:500;margin:.2rem .8rem .2rem 0;color:var(--texte)}
+input,select,textarea{font:inherit;padding:.5rem .7rem;border-radius:8px;border:1px solid var(--trait-fort);background:#fff;color:var(--texte);max-width:100%}
+input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--azur);outline:2px solid rgba(62,173,242,.3)}
+input[type=radio],input[type=checkbox]{accent-color:var(--bleu);width:auto}
+.form-ligne{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 1rem}
+.form-actions{margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap}
+.aide{font-size:.82rem;color:var(--discret);margin:.25rem 0 0}
+
+/* ---------- Messages ---------- */
+.flash{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem 1rem;border-radius:var(--rayon);margin:0 0 1rem;background:var(--ok-fond);color:#14583a;border:1px solid #b9dfca;font-weight:500}
+.flash.ko{background:var(--danger-fond);color:#7d1a2b;border-color:#efc2c9}
+.flash.alerte{background:var(--attention-fond);color:#6b4300;border-color:#ecd49a;font-weight:600}
+
+/* ---------- Tableaux ---------- */
+.tableau{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--discret);font-weight:700;text-align:left;padding:.5rem .7rem;border-bottom:2px solid var(--trait)}
+td{padding:.65rem .7rem;border-bottom:1px solid var(--trait);vertical-align:middle}
+tbody tr:hover td,table tr:hover td{background:#f8fafd}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Badges ---------- */
+.badge,.tag{display:inline-flex;align-items:center;gap:.28rem;padding:.12rem .55rem;border-radius:99px;font-size:.78rem;font-weight:600;background:#eef1f6;color:var(--discret);white-space:nowrap}
+.badge-present{background:var(--ok-fond);color:var(--ok)} .badge-retard{background:var(--attention-fond);color:var(--attention)}
+.badge-absent{background:var(--danger-fond);color:var(--danger)} .badge-excuse{background:var(--bleu-pale);color:var(--bleu-fonce)}
+.badge-annulee{background:#eceef2;color:#6b7280;text-decoration:line-through}
+.badge-type-technique{background:var(--bleu-pale);color:var(--bleu-fonce)} .badge-type-physique{background:#e8ecf3;color:#2c3e5c}
+.badge-type-jeu{background:#dbeafb;color:#0f4f8f} .badge-type-match{background:var(--marine);color:#fff}
+.badge-evenement{background:#fff;color:var(--marine);border:1px solid var(--marine)}
+
+/* ---------- Chiffres-clés (tableau d'affichage) ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.stat{background:var(--marine);color:#fff;border-radius:var(--rayon);padding:1rem 1.1rem;position:relative;overflow:hidden;min-height:112px}
+.stat::after{content:"";position:absolute;right:-22px;top:-22px;width:80px;height:80px;border-radius:50%;border:6px solid rgba(62,173,242,.16)}
+.stat-ico{color:var(--azur);display:block;margin-bottom:.35rem}
+.stat-num{font:italic 800 2.7rem/1 var(--sport);letter-spacing:.01em}
+.stat-lib{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:#a9c3e3;margin-top:.15rem}
+.stat-det{font-size:.8rem;color:#8fb0d6;margin-top:.25rem}
+
+/* ---------- Prochaine séance (bandeau terrain) ---------- */
+.terrain{position:relative;border-radius:var(--rayon);padding:1.3rem 1.4rem;color:#fff;overflow:hidden;margin-bottom:1rem;
+  background:linear-gradient(120deg,var(--marine) 0,var(--marine-2) 70%,#1c4a85 100%)}
+.terrain::before{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;
+  background:linear-gradient(#fff,#fff) 62% 0/2px 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 2px no-repeat,linear-gradient(#fff,#fff) 82% 0/2px 100% no-repeat}
+.terrain>*{position:relative}
+.terrain .surtitre{color:var(--azur)} .terrain h2{font:italic 800 1.9rem/1.1 var(--sport);text-transform:uppercase;color:#fff;margin-bottom:.5rem}
+.terrain-meta{display:flex;gap:1.1rem;flex-wrap:wrap;color:#cfe1f6;font-size:.92rem;margin-bottom:.9rem}
+.terrain-meta span{display:inline-flex;gap:.4rem;align-items:center}
+.terrain .btn-primaire{background:var(--azur);color:var(--marine)} .terrain .btn-primaire:hover{background:#6cc2f7}
+.terrain .btn-secondaire{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)} .terrain .btn-secondaire:hover{background:rgba(255,255,255,.12)}
+.compte{font:italic 800 .95rem var(--sport);letter-spacing:.1em;text-transform:uppercase;background:var(--azur);color:var(--marine);padding:.12rem .6rem;border-radius:4px;display:inline-block;margin-bottom:.5rem}
+
+/* ---------- Listes ---------- */
+.liste{list-style:none;margin:0;padding:0}
+.liste li{display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--trait)} .liste li:last-child{border:0}
+.date-bloc{width:48px;flex:none;text-align:center;border:1px solid var(--trait-fort);border-radius:8px;overflow:hidden;background:#fff}
+.date-bloc i{display:block;font-style:normal;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;background:var(--marine);color:#fff;padding:1px 0}
+.date-bloc b{display:block;font:italic 800 1.35rem/1.3 var(--sport);color:var(--marine)}
+.date-bloc.evt i{background:var(--azur);color:var(--marine)}
+.liste .corps{flex:1;min-width:0} .liste .corps strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liste .corps span{font-size:.85rem;color:var(--discret)}
+.barre{height:8px;border-radius:99px;background:#e6eaf1;overflow:hidden;min-width:70px} .barre>i{display:block;height:100%;background:var(--bleu);border-radius:99px}
+.vide{text-align:center;color:var(--discret);padding:1.6rem 1rem} .vide .ico{color:var(--trait-fort)} .vide p{margin:.5rem 0 .8rem}
+
+/* ---------- Maillots et joueurs ---------- */
+.maillot{display:inline-flex;align-items:baseline;gap:.3rem;background:var(--marine);color:#fff;border-radius:6px 6px 14px 14px;padding:.18rem .55rem .26rem;min-width:56px;justify-content:center;
+  clip-path:polygon(0 0,28% 0,38% 14%,62% 14%,72% 0,100% 0,100% 100%,0 100%)}
+.maillot b{font:italic 800 1.25rem/1 var(--sport);padding-top:.3rem} .maillot i{font-style:normal;font-size:.62rem;letter-spacing:.08em;color:var(--azur);font-weight:700}
+.joueurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.9rem}
+.joueur{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:1rem;display:flex;flex-direction:column;gap:.5rem;position:relative;color:inherit;text-decoration:none!important}
+.joueur:hover{border-color:var(--azur);box-shadow:0 4px 14px rgba(11,37,69,.12)}
+.joueur .numero{font:italic 800 3.2rem/.9 var(--sport);color:var(--bleu-pale-2);position:absolute;right:.8rem;top:.7rem}
+.joueur strong{font-size:1.02rem;color:var(--marine);max-width:80%} .joueur .poste{font-size:.85rem;color:var(--discret)}
+.filtres{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.filtres a{padding:.3rem .8rem;border-radius:99px;border:1px solid var(--trait-fort);background:#fff;color:var(--marine);font-weight:600;font-size:.85rem;text-decoration:none}
+.filtres a[aria-current=true]{background:var(--marine);color:#fff;border-color:var(--marine)}
+
+/* ---------- Pointage : sélecteur 4 statuts ---------- */
+.pointage-ligne{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,2.2fr);gap:.8rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--trait)}
+.statuts{display:inline-grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--trait-fort);border-radius:8px;overflow:hidden}
+.statuts label{margin:0;border-right:1px solid var(--trait-fort);font-weight:600;font-size:.8rem;color:var(--discret);text-align:center;cursor:pointer}
+.statuts label:last-child{border:0}
+.statuts input{position:absolute;opacity:0;width:1px;height:1px}
+.statuts span{display:flex;gap:.25rem;align-items:center;justify-content:center;padding:.4rem .5rem;height:100%}
+.statuts label:hover span{background:var(--bleu-pale)}
+.statuts input:checked+span{color:#fff}
+.statuts .s-present input:checked+span{background:var(--ok)} .statuts .s-retard input:checked+span{background:#b97800}
+.statuts .s-absent input:checked+span{background:var(--danger)} .statuts .s-excuse input:checked+span{background:var(--bleu)}
+.statuts input:focus-visible+span{outline:2px solid var(--azur);outline-offset:-2px}
+
+/* ---------- Calendrier ---------- */
+.cal-barre{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+.cal-titre{font:italic 800 1.8rem/1 var(--sport);text-transform:uppercase;color:var(--marine);min-width:210px;text-align:center}
+.cal-nav{display:flex;align-items:center;gap:.4rem}
+.cal-nav .btn{padding:.4rem .6rem}
+.cal-selecteurs{display:flex;gap:.4rem} .cal-selecteurs select{width:auto;padding:.38rem .5rem}
+.cal-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--trait);border-radius:var(--rayon);overflow:hidden;background:#fff;box-shadow:var(--ombre)}
+.cal-entete{background:var(--marine);color:#cfdcee;text-align:center;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.55rem 0;font-weight:700}
+.cal-case{min-height:112px;padding:.35rem .4rem;border-right:1px solid var(--trait);border-bottom:1px solid var(--trait);display:flex;flex-direction:column;gap:3px;background:#fff;min-width:0}
+.cal-case:nth-child(7n){border-right:0}
+.cal-case.hors{background:#f7f8fb} .cal-case.hors .cal-num{color:var(--tres-discret)} .cal-case.hors .cal-item{opacity:.6}
+.cal-num{font:italic 700 .95rem var(--sport);color:var(--marine);align-self:flex-start;min-width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.cal-case.aujourdhui{background:var(--bleu-pale)} .cal-case.aujourdhui .cal-num{background:var(--bleu);color:#fff}
+.cal-item{display:flex;align-items:center;gap:.3rem;font-size:.74rem;line-height:1.2;padding:2px 5px;border-radius:4px;border-left:3px solid var(--bleu);background:var(--bleu-pale);color:var(--marine);text-align:left;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;cursor:pointer;text-decoration:none!important;border-top:0;border-right:0;border-bottom:0}
+.cal-item:hover{background:var(--bleu-pale-2)}
+.cal-item.t-physique{border-left-color:#44546f;background:#eef1f6} .cal-item.t-jeu{border-left-color:var(--azur)}
+.cal-item.t-match{border-left-color:var(--marine);background:var(--marine);color:#fff} .cal-item.t-match:hover{background:var(--marine-2)}
+.cal-item.evt{border-left-color:var(--marine);background:#fff;outline:1px solid var(--marine);outline-offset:-1px}
+.cal-item.annulee{text-decoration:line-through;opacity:.55;background:#f1f2f5;border-left-color:#9aa3b2;color:var(--discret)}
+.cal-item .h{font-weight:500;opacity:.8;flex:none}
+.cal-plus{font-size:.72rem;color:var(--bleu);font-weight:600;background:none;border:0;padding:0 .3rem;text-align:left;cursor:pointer}
+.cal-legende{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem;font-size:.82rem;color:var(--discret)}
+.cal-legende span{display:inline-flex;gap:.4rem;align-items:center} .cal-legende i{width:12px;height:12px;border-radius:3px;display:inline-block;border-left:4px solid var(--bleu);background:var(--bleu-pale)}
+.cal-liste{display:none}
+
+/* ---------- Boîte de dialogue ---------- */
+dialog{border:0;border-radius:14px;padding:0;max-width:460px;width:calc(100% - 2rem);box-shadow:0 20px 60px rgba(11,37,69,.35);color:var(--texte)}
+dialog::backdrop{background:rgba(11,37,69,.55)}
+.dlg-tete{background:var(--marine);color:#fff;padding:1rem 1.2rem;position:relative}
+.dlg-tete h2{font:italic 800 1.4rem/1.1 var(--sport);text-transform:uppercase;color:#fff;margin-right:2rem}
+.dlg-tete button{position:absolute;right:.6rem;top:.6rem;background:none;color:#fff;padding:.3rem;border:0}
+.dlg-corps{padding:1rem 1.2rem 1.2rem} .dlg-corps dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1rem;margin:0 0 1rem} .dlg-corps dt{color:var(--discret)} .dlg-corps dd{margin:0;font-weight:600}
+
+/* ---------- Connexion ---------- */
+.connexion{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.connexion-visuel{background:linear-gradient(135deg,var(--marine),var(--marine-2));color:#fff;padding:3rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.connexion-visuel::before{content:"";position:absolute;inset:0;opacity:.14;
+  background:linear-gradient(#fff,#fff) 70% 0/3px 100% no-repeat,linear-gradient(#fff,#fff) 0 55%/100% 3px no-repeat,linear-gradient(#fff,#fff) 0 22%/100% 2px no-repeat}
+.connexion-visuel::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;border:26px solid rgba(62,173,242,.18)}
+.connexion-visuel>*{position:relative;z-index:1}
+.connexion-visuel h2{font:italic 800 3.4rem/.98 var(--sport);text-transform:uppercase;color:#fff;max-width:11ch}
+.connexion-visuel h2 em{color:var(--azur);font-style:italic}
+.connexion-visuel p{color:#a9c3e3;max-width:36ch}
+.connexion-form{display:grid;place-items:center;padding:2rem}
+.connexion-form form{width:100%;max-width:370px}
+.connexion-form h1{font:italic 800 2rem/1 var(--sport);text-transform:uppercase;color:var(--marine);margin-bottom:.3rem}
+.connexion-form button{width:100%;justify-content:center;margin-top:1.1rem;padding:.65rem}
+
+/* ---------- Pagination ---------- */
+.pagination{display:flex;gap:.4rem;align-items:center;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+.pagination a,.pagination span{padding:.3rem .7rem;border:1px solid var(--trait-fort);border-radius:8px;background:#fff;color:var(--marine);text-decoration:none;font-weight:600}
+.pagination span{background:var(--marine);color:#fff;border-color:var(--marine)}
+dl.fiche{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.2rem;margin:0} dl.fiche dt{color:var(--discret)} dl.fiche dd{margin:0;font-weight:600}
+
+/* ---------- Adaptatif ---------- */
+@media (max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grille-dash,.grille-2,.grille-3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app{display:block}
+  .barre-mobile{display:flex;align-items:center;justify-content:space-between;background:var(--marine);color:#fff;padding:.7rem 1rem;position:sticky;top:0;z-index:20}
+  .barre-mobile .marque{padding:0} .barre-mobile .marque-logo{width:32px;height:32px}
+  .barre-mobile label{margin:0;color:#fff;cursor:pointer;padding:.3rem}
+  .lateral{position:fixed;inset:0 auto 0 0;width:260px;height:100vh;z-index:30;transform:translateX(-105%);transition:transform .2s}
+  #nav-toggle:checked~.app .lateral{transform:none;box-shadow:0 0 0 100vmax rgba(11,37,69,.5)}
+  .contenu{padding:1.1rem 1rem 2.5rem}
+  .page-entete h1{font-size:1.8rem}
+  .cal-case{min-height:84px}
+  .connexion{grid-template-columns:1fr}.connexion-visuel{padding:1.6rem}.connexion-visuel h2{font-size:2.3rem}
+  .pointage-ligne{grid-template-columns:1fr}.statuts{width:100%}
+}
+@media (max-width:640px){
+  .cal-grille,.cal-legende{display:none}.cal-liste{display:block}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.stat-num{font-size:2.2rem}
+  .cal-titre{font-size:1.4rem;min-width:0;flex:1}
+}
+@media print{.lateral,.barre-mobile,.page-actions,.cal-barre{display:none}.app{display:block}.contenu{padding:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
