@@ -8,7 +8,7 @@ $admin = ['id' => 3, 'nom' => 'Admin', 'role' => 'admin'];
 
 T::check($libelles(null) === [], 'visiteur : aucun menu');
 $m = $libelles($membre);
-T::check(in_array('Calendrier', $m) && in_array('Mes présences', $m) && in_array('Alice', $m), 'membre : Calendrier, Mes présences, son profil (nom)');
+T::check(in_array('Calendrier', $m) && in_array('Mes présences', $m) && in_array('Mon profil', $m), 'membre : Calendrier, Mes présences, Mon profil');
 T::check(!in_array('Membres', $m) && !in_array('Nouvelle séance', $m), 'membre : aucune entrée admin');
 $a = $libelles($admin);
 T::check(in_array('Membres', $a) && in_array('Nouvelle séance', $a) && in_array('Séances récurrentes', $a) && in_array('Calendrier', $a), 'admin : voit tout (hérite membre + coach)');
