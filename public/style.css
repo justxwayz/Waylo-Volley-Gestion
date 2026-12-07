@@ -244,3 +244,4 @@ dl.fiche{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.2rem;margin:0} 
 @media print{.lateral,.barre-mobile,.page-actions,.cal-barre{display:none}.app{display:block}.contenu{padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .cal-liste .liste .corps strong{white-space:normal}
+@media (max-width:640px){.liste .corps strong{white-space:normal}}
