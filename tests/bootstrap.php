@@ -4,9 +4,9 @@ require_once __DIR__ . '/../Shared/autoload.php';
 
 final class TestDb
 {
-    public static function make(): PDO
+    public static function make(string $dsn = 'sqlite::memory:'): PDO
     {
-        $db = new PDO('sqlite::memory:');
+        $db = new PDO($dsn);
         $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
         $db->exec("CREATE TABLE membre (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT, email TEXT UNIQUE, mot_de_passe TEXT, role TEXT DEFAULT 'membre', actif INTEGER DEFAULT 1, poste TEXT NULL, numero_maillot INTEGER NULL, cree_le TEXT)");
