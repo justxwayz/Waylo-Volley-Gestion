@@ -5,14 +5,14 @@ $bob = TestDb::membre($db, 'Bob');
 TestDb::membre($db, 'Inactif', 'membre', 0);
 $s1 = TestDb::seance($db, '2026-03-12 20:00:00', 'prevue', 'Entrainement');
 $s2 = TestDb::seance($db, '2026-04-02 20:00:00', 'prevue', '=Formule');
-$db->exec("INSERT INTO presence (membre_id,seance_id,reponse,reponse_le,venu) VALUES ($alice,$s1,'present','x',1), ($alice,$s2,'absent','x',NULL)");
+$db->exec("INSERT INTO presence (membre_id,seance_id,reponse,reponse_le,presence_reelle) VALUES ($alice,$s1,'present','x','retard'), ($alice,$s2,'absent','x',NULL)");
 $h = new ExporterPresencesHandler($db);
 $lignes = fn(string $csv) => array_values(array_filter(explode("\r\n", ltrim($csv, "\xEF\xBB\xBF"))));
 
 $r = $h->handle($s1, null);
 $l = $lignes($r['csv']);
 T::check($r['ok'] && count($l) === 3 && $r['nom'] === 'presences-seance-' . $s1 . '.csv', 'une séance : en-tête + 2 membres actifs (inactif exclu)');
-T::check(str_contains($l[1], 'Alice') && str_contains($l[1], 'Présent') && str_contains($l[1], ';Oui'), 'Alice : présente et venue');
+T::check(str_contains($l[1], 'Alice') && str_contains($l[1], 'Présent') && str_contains($l[1], ';En retard'), 'Alice : avait répondu présent, arrivée en retard');
 T::check(str_contains($l[2], 'Bob') && str_contains($l[2], 'Pas de réponse'), 'Bob sans réponse : quand même listé');
 
 $mars = $lignes($h->handle(null, '2026-03')['csv']);

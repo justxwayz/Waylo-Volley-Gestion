@@ -10,7 +10,7 @@ return [
                 return Response::html(Layout::page($c, 'Séance introuvable', '<p>Cette séance n\'existe pas.</p>'), 404);
             }
             if ($c->isPost()) {
-                $r = $h->handle($id, (array)($c->post['venus'] ?? []), $c->now);
+                $r = $h->handle($id, (array)($c->post['statut'] ?? []), $c->now);
                 $c->session->flash($r['ok'] ? 'Pointage enregistré.' : $r['erreur'], $r['ok'] ? 'ok' : 'ko');
                 return Response::redirect('?p=seance/pointage&id=' . $id);
             }
