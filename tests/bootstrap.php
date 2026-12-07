@@ -15,7 +15,20 @@ final class TestDb
         $db->exec("CREATE TABLE evenement (id INTEGER PRIMARY KEY AUTOINCREMENT, titre TEXT, description TEXT NULL, debut TEXT, fin TEXT, lieu TEXT, date_limite TEXT, statut TEXT DEFAULT 'prevu', cree_le TEXT)");
         $db->exec('CREATE TABLE inscription_evenement (id INTEGER PRIMARY KEY AUTOINCREMENT, membre_id INTEGER, evenement_id INTEGER, inscrit_le TEXT, UNIQUE(membre_id, evenement_id))');
         $db->exec('CREATE TABLE tentative_connexion (email TEXT PRIMARY KEY, echecs INTEGER DEFAULT 0, niveau INTEGER DEFAULT 0, bloque_jusqu TEXT NULL, maj_le TEXT)');
+        $db->exec("CREATE TABLE produit (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT, description TEXT DEFAULT '', categorie TEXT, prix_centimes INTEGER, stock INTEGER DEFAULT 0, actif INTEGER DEFAULT 1, cree_le TEXT)");
+        $db->exec('CREATE TABLE panier_ligne (membre_id INTEGER, produit_id INTEGER, quantite INTEGER, PRIMARY KEY (membre_id, produit_id))');
+        $db->exec("CREATE TABLE commande (id INTEGER PRIMARY KEY AUTOINCREMENT, membre_id INTEGER, statut TEXT DEFAULT 'en_attente', total_centimes INTEGER, passee_le TEXT)");
+        $db->exec('CREATE TABLE commande_ligne (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER, produit_id INTEGER, nom_produit TEXT, prix_unitaire_centimes INTEGER, quantite INTEGER)');
+        $db->exec('CREATE TABLE paiement (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER, montant_centimes INTEGER, statut TEXT, reference TEXT, tente_le TEXT)');
+        $db->exec('CREATE TABLE facture (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER UNIQUE, numero TEXT UNIQUE, total_centimes INTEGER, emise_le TEXT)');
         return $db;
+    }
+
+    public static function produit(PDO $db, string $nom = 'Maillot domicile', int $prix = 3500, int $stock = 10, string $categorie = 'maillot', int $actif = 1): int
+    {
+        $db->prepare('INSERT INTO produit (nom,description,categorie,prix_centimes,stock,actif,cree_le) VALUES (?,?,?,?,?,?,?)')
+           ->execute([$nom, '', $categorie, $prix, $stock, $actif, '2026-01-01 00:00:00']);
+        return (int)$db->lastInsertId();
     }
 
     public static function membre(PDO $db, string $nom, string $role = 'membre', int $actif = 1, string $mdp = 'secret123', ?string $poste = null, ?int $numero = null): int

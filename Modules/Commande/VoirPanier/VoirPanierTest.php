@@ -1,0 +1,20 @@
+<?php
+$db = TestDb::make();
+$m = TestDb::membre($db, 'Lea');
+$p1 = TestDb::produit($db, 'Maillot', 3500, 10);
+$p2 = TestDb::produit($db, 'Gourde', 800, 10, 'goodies');
+$api = new CommandeApi($db);
+$api->fixerQuantite($m, $p1, 2);
+$api->fixerQuantite($m, $p2, 3);
+$d = (new VoirPanierHandler($db))->handle($m);
+T::check(count($d['lignes']) === 2 && $d['total'] === 2 * 3500 + 3 * 800, 'total = somme des sous-totaux (en centimes)');
+$db->exec("UPDATE produit SET prix_centimes = 4000 WHERE id = $p1");
+T::check((new VoirPanierHandler($db))->handle($m)['total'] === 2 * 4000 + 3 * 800, 'le panier suit le prix actuel du catalogue');
+$db->exec("UPDATE produit SET actif = 0 WHERE id = $p2");
+T::check(count((new VoirPanierHandler($db))->handle($m)['lignes']) === 1, 'un produit retiré de la vente disparaît du panier');
+$u = ['id' => $m, 'nom' => 'Lea', 'role' => 'membre'];
+$html = Router::dispatch(TestDb::ctx($db, $u), 'panier')->body;
+T::check(str_contains($html, 'Maillot') && str_contains($html, 'paiement simulé'), 'page panier : lignes et bouton de paiement');
+T::check(str_contains(Router::dispatch(TestDb::ctx($db, ['id' => 999, 'nom' => 'Vide', 'role' => 'membre']), 'panier')->body, 'panier est vide'), 'panier vide : message');
+$db->exec("UPDATE produit SET stock = 1 WHERE id = $p1");
+T::check(str_contains(Router::dispatch(TestDb::ctx($db, $u), 'panier')->body, 'en rupture'), 'quantité > stock : paiement bloqué');

@@ -40,7 +40,7 @@ final class Menu
             $parGroupe[$e['groupe']][] = $e;
         }
         $html = '';
-        foreach (['Club', 'Mon espace', 'Gestion'] as $g) {
+        foreach (['Club', 'Boutique', 'Mon espace', 'Gestion'] as $g) {
             if (empty($parGroupe[$g])) {
                 continue;
             }
