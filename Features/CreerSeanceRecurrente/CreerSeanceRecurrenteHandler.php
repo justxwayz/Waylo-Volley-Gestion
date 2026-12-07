@@ -13,12 +13,19 @@ final class CreerSeanceRecurrenteHandler
      * @param int[] $jours numéros ISO des jours (1 = lundi ... 7 = dimanche)
      * @return array{ok:bool,erreur:?string,creees:int,ignorees:int,premiere:?string}
      */
-    public function handle(string $titre, string $lieu, array $jours, string $heureDebut, string $heureFin, string $dateDebut, string $dateFin, DateTimeImmutable $now): array
+    public function handle(string $titre, string $lieu, array $jours, string $heureDebut, string $heureFin, string $dateDebut, string $dateFin, DateTimeImmutable $now, string $type = 'technique', mixed $entraineur = null): array
     {
         $titre = trim($titre);
         $lieu = trim($lieu);
         if ($titre === '' || $lieu === '') {
             return self::ko('Le titre et le lieu sont obligatoires.');
+        }
+        if (!TypesSeance::estValide($type)) {
+            return self::ko('Type de séance invalide.');
+        }
+        $coach = SeanceDonnees::entraineur($this->db, $entraineur);
+        if ($coach === false) {
+            return self::ko('Entraîneur invalide.');
         }
         $jours = array_values(array_unique(array_filter(array_map('intval', $jours), fn($j) => $j >= 1 && $j <= 7)));
         if (!$jours) {
@@ -57,7 +64,7 @@ final class CreerSeanceRecurrenteHandler
         }
 
         $existe = $this->db->prepare('SELECT COUNT(*) FROM seance WHERE titre = :t AND debut = :d');
-        $insert = $this->db->prepare('INSERT INTO seance (titre, debut, fin, lieu, statut, cree_le) VALUES (:t,:d,:f,:l,\'prevue\',:c)');
+        $insert = $this->db->prepare('INSERT INTO seance (titre, debut, fin, lieu, statut, type, entraineur_id, cree_le) VALUES (:t,:d,:f,:l,\'prevue\',:ty,:e,:c)');
         $creees = 0;
         $ignorees = 0;
         $this->db->beginTransaction();
@@ -67,7 +74,7 @@ final class CreerSeanceRecurrenteHandler
                 $ignorees++;
                 continue;
             }
-            $insert->execute([':t' => $titre, ':d' => $debut, ':f' => $fin, ':l' => $lieu, ':c' => $now->format('Y-m-d H:i:s')]);
+            $insert->execute([':t' => $titre, ':d' => $debut, ':f' => $fin, ':l' => $lieu, ':ty' => $type, ':e' => $coach, ':c' => $now->format('Y-m-d H:i:s')]);
             $creees++;
         }
         $this->db->commit();

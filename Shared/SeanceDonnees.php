@@ -3,14 +3,17 @@
 final class SeanceDonnees
 {
     /**
-     * @return array{ok:bool,erreur:?string,titre:string,debut:?string,fin:?string,lieu:string}
+     * @return array{ok:bool,erreur:?string,titre:string,debut:?string,fin:?string,lieu:string,type:string}
      *   debut / fin au format "Y-m-d H:i:s" quand ok
      */
-    public static function valider(string $titre, string $debut, string $fin, string $lieu): array
+    public static function valider(string $titre, string $debut, string $fin, string $lieu, string $type = 'technique'): array
     {
         $titre = trim($titre);
         $lieu = trim($lieu);
-        $base = ['ok' => false, 'erreur' => null, 'titre' => $titre, 'debut' => null, 'fin' => null, 'lieu' => $lieu];
+        $base = ['ok' => false, 'erreur' => null, 'titre' => $titre, 'debut' => null, 'fin' => null, 'lieu' => $lieu, 'type' => $type];
+        if (!TypesSeance::estValide($type)) {
+            return ['erreur' => 'Type de séance invalide.'] + $base;
+        }
 
         if ($titre === '' || $lieu === '') {
             return ['erreur' => 'Le titre et le lieu sont obligatoires.'] + $base;
@@ -40,5 +43,22 @@ final class SeanceDonnees
     public static function pourInput(?string $dt): string
     {
         return $dt ? str_replace(' ', 'T', substr($dt, 0, 16)) : '';
+    }
+
+    /** Staff pouvant encadrer une séance : coachs et admins actifs. @return array<int,array{id:int,nom:string,role:string}> */
+    public static function entraineurs(PDO $db): array
+    {
+        return $db->query("SELECT id, nom, role FROM membre WHERE actif = 1 AND role IN ('coach','admin') ORDER BY role = 'coach' DESC, nom ASC")->fetchAll();
+    }
+
+    /** "" / null => null (non renseigné) ; id d'un coach ou admin actif => id ; sinon false (invalide). */
+    public static function entraineur(PDO $db, mixed $valeur): int|null|false
+    {
+        if ($valeur === null || $valeur === '' || $valeur === '0' || $valeur === 0) {
+            return null;
+        }
+        $s = $db->prepare("SELECT COUNT(*) FROM membre WHERE id = :i AND actif = 1 AND role IN ('coach','admin')");
+        $s->execute([':i' => (int)$valeur]);
+        return (int)$s->fetchColumn() > 0 ? (int)$valeur : false;
     }
 }
