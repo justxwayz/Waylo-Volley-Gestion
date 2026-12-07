@@ -46,6 +46,9 @@ final class Layout
     private static function document(string $titre, string $corps): string
     {
         $t = Html::e($titre);
+        // ?v=<date de modification> : le navigateur recharge le CSS/JS dès qu'ils changent (jamais de vieux style en cache)
+        $css = 'style.css?v=' . (int)@filemtime(__DIR__ . '/../public/style.css');
+        $js = 'app.js?v=' . (int)@filemtime(__DIR__ . '/../public/app.js');
         return <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
@@ -54,8 +57,8 @@ final class Layout
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b2545">
 <title>$t - Waylo Volley</title>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<link rel="stylesheet" href="$css">
+<script src="$js" defer></script>
 </head>
 <body>
 $corps
