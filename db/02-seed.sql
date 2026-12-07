@@ -633,3 +633,53 @@ INSERT INTO inscription_evenement (membre_id,evenement_id,inscrit_le) VALUES
 (13,7,DATE_ADD(@lundi, INTERVAL 55336 MINUTE)),
 (14,7,DATE_ADD(@lundi, INTERVAL 53612 MINUTE)),
 (15,7,DATE_ADD(@lundi, INTERVAL 54112 MINUTE));
+
+INSERT INTO produit (id,nom,description,categorie,prix_centimes,stock,actif,cree_le) VALUES
+(1,'Maillot domicile 2026-27','Maillot bleu du club, floquage numéro en option, coupe sport.','maillot',3900,28,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(2,'Maillot extérieur 2026-27','Maillot blanc et marine, tissu respirant.','maillot',3900,24,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(3,'Maillot libéro','Maillot de libéro, coloris contrastant.','maillot',4200,5,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(4,'Sweat à capuche Waylo','Sweat molletonné, logo brodé.','vetement',4500,19,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(5,'Short de match','Short léger bleu marine.','vetement',2400,23,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(6,'Veste d\'échauffement','Veste zippée pour le bord de terrain.','vetement',5900,3,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(7,'Genouillères (paire)','Protection des genoux, taille unique.','equipement',2200,17,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(8,'Sac de sport Waylo','Sac 40 L avec compartiment chaussures.','equipement',3400,12,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(9,'Ballon d\'entraînement','Ballon de volley taille 5, usage salle.','equipement',2900,13,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(10,'Gourde isotherme','Gourde inox 600 ml, logo du club.','goodies',1500,39,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(11,'Bonnet du club','Bonnet bleu et blanc.','goodies',1200,0,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE)),
+(12,'Lot de 3 autocollants','Autocollants logo et ballon.','goodies',400,59,1,DATE_ADD(@lundi, INTERVAL -129600 MINUTE));
+
+INSERT INTO commande (id,membre_id,statut,total_centimes,passee_le) VALUES
+(1,4,'payee',5400,DATE_ADD(@lundi, INTERVAL -27720 MINUTE)),
+(2,5,'payee',4500,DATE_ADD(@lundi, INTERVAL -21960 MINUTE)),
+(3,6,'payee',6500,DATE_ADD(@lundi, INTERVAL -11880 MINUTE)),
+(4,8,'payee',5800,DATE_ADD(@lundi, INTERVAL -7560 MINUTE)),
+(5,12,'payee',6300,DATE_ADD(@lundi, INTERVAL -1800 MINUTE)),
+(6,4,'payee',4200,DATE_ADD(@lundi, INTERVAL -360 MINUTE));
+
+INSERT INTO commande_ligne (commande_id,produit_id,nom_produit,prix_unitaire_centimes,quantite) VALUES
+(1,1,'Maillot domicile 2026-27',3900,1),
+(1,10,'Gourde isotherme',1500,1),
+(2,4,'Sweat à capuche Waylo',4500,1),
+(3,2,'Maillot extérieur 2026-27',3900,1),
+(3,7,'Genouillères (paire)',2200,1),
+(3,12,'Lot de 3 autocollants',400,1),
+(4,9,'Ballon d\'entraînement',2900,2),
+(5,1,'Maillot domicile 2026-27',3900,1),
+(5,5,'Short de match',2400,1),
+(6,3,'Maillot libéro',4200,1);
+
+INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VALUES
+(1,5400,'accepte','SIM-1',DATE_ADD(@lundi, INTERVAL -27720 MINUTE)),
+(2,4500,'accepte','SIM-2',DATE_ADD(@lundi, INTERVAL -21960 MINUTE)),
+(3,6500,'accepte','SIM-3',DATE_ADD(@lundi, INTERVAL -11880 MINUTE)),
+(4,5800,'accepte','SIM-4',DATE_ADD(@lundi, INTERVAL -7560 MINUTE)),
+(5,6300,'accepte','SIM-5',DATE_ADD(@lundi, INTERVAL -1800 MINUTE)),
+(6,4200,'accepte','SIM-6',DATE_ADD(@lundi, INTERVAL -360 MINUTE));
+
+INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES
+(1,'F-2026-00001',5400,DATE_ADD(@lundi, INTERVAL -27720 MINUTE)),
+(2,'F-2026-00002',4500,DATE_ADD(@lundi, INTERVAL -21960 MINUTE)),
+(3,'F-2026-00003',6500,DATE_ADD(@lundi, INTERVAL -11880 MINUTE)),
+(4,'F-2026-00004',5800,DATE_ADD(@lundi, INTERVAL -7560 MINUTE)),
+(5,'F-2026-00005',6300,DATE_ADD(@lundi, INTERVAL -1800 MINUTE)),
+(6,'F-2026-00006',4200,DATE_ADD(@lundi, INTERVAL -360 MINUTE));

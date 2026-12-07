@@ -2,7 +2,8 @@
 
 | Livrable | Risqué ? | Pourquoi |
 |---|---|---|
-| Limitation des tentatives de connexion | **Risqué** (sécurité) | trop strict : on bloque un vrai joueur ; trop laxiste : force brute ; ne doit pas révéler si un e-mail existe |
+| Paiement du panier (stock + commande + paiement + facture) | **Risqué** (intégrité, sécurité) | doit être atomique : pas de stock débité sans commande, ni de commande payée sans facture, ni de double vente du dernier article |
+| Limitation des tentatives de connexion | Risqué (sécurité) | trop strict : on bloque un vrai joueur ; trop laxiste : force brute ; ne doit pas révéler si un e-mail existe |
 | Exports CSV | **Risqué** (sécurité) | injection de formules dans Excel |
 | Cohérence des statistiques | Moyen | une formule différente par écran ruinerait la confiance |
 | Séances récurrentes | Moyen | génération de doublons ou de séances passées |
@@ -11,4 +12,7 @@
 | Réponse à une séance, listes, fiches | Non risqué | CRUD simple |
 | Événements, inscriptions | Non risqué | règle simple (date limite) |
 
-Décision : un POC par livrable risqué ou moyen, un seul détaillé en slide 7.
+| Prix et totaux d'une commande | Moyen | un changement de prix du catalogue ne doit pas modifier les commandes ni les factures |
+| Création de produits, liste, panier, facture | Non risqué | règles simples, couvertes par tests |
+
+Décision : un POC par livrable risqué ou moyen, un seul détaillé en slide 7 : **le paiement du panier**.

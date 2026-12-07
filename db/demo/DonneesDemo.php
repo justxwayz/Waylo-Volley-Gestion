@@ -13,6 +13,32 @@ final class DonneesDemo
     public const HASH_MEMBRE = '$2y$10$.PY4V3EWAu1aSB6ZnuQY1Oviks6PsT/K4IhAfrjCUUgLXt6HuhiDW';  // membre1234
 
     private const GRAINE = 20261207;
+
+    /** nom, description, catégorie, prix en centimes, stock initial (avant les commandes de démo) */
+    private const PRODUITS = [
+        ['Maillot domicile 2026-27', 'Maillot bleu du club, floquage numéro en option, coupe sport.', 'maillot', 3900, 30],
+        ['Maillot extérieur 2026-27', 'Maillot blanc et marine, tissu respirant.', 'maillot', 3900, 25],
+        ['Maillot libéro', 'Maillot de libéro, coloris contrastant.', 'maillot', 4200, 6],
+        ['Sweat à capuche Waylo', 'Sweat molletonné, logo brodé.', 'vetement', 4500, 20],
+        ['Short de match', 'Short léger bleu marine.', 'vetement', 2400, 24],
+        ['Veste d\'échauffement', 'Veste zippée pour le bord de terrain.', 'vetement', 5900, 3],
+        ['Genouillères (paire)', 'Protection des genoux, taille unique.', 'equipement', 2200, 18],
+        ['Sac de sport Waylo', 'Sac 40 L avec compartiment chaussures.', 'equipement', 3400, 12],
+        ['Ballon d\'entraînement', 'Ballon de volley taille 5, usage salle.', 'equipement', 2900, 15],
+        ['Gourde isotherme', 'Gourde inox 600 ml, logo du club.', 'goodies', 1500, 40],
+        ['Bonnet du club', 'Bonnet bleu et blanc.', 'goodies', 1200, 0],
+        ['Lot de 3 autocollants', 'Autocollants logo et ballon.', 'goodies', 400, 60],
+    ];
+
+    /** membre, jours depuis le lundi (négatif = passé), [produit n° (1 = premier), quantité]... */
+    private const COMMANDES = [
+        [4,  -20, [[1, 1], [10, 1]]],
+        [5,  -16, [[4, 1]]],
+        [6,  -9,  [[2, 1], [7, 1], [12, 1]]],
+        [8,  -6,  [[9, 2]]],
+        [12, -2,  [[1, 1], [5, 1]]],
+        [4,  -1,  [[3, 1]]],
+    ];
     private const SEMAINE_MIN = 10080;
 
     /** nom, email, rôle, poste, numéro, assiduité (probabilité de venir), propension au retard */
@@ -138,7 +164,27 @@ final class DonneesDemo
                 $inscriptions[] = ['membre' => $j['id'], 'evenement' => $id, 'inscrit_le' => self::minutes($lim[0], $lim[1] - 1, '18:00') - mt_rand(0, 4000)];
             }
         }
-        return compact('membres', 'seances', 'presences', 'evenements', 'inscriptions');
+        // ---- boutique : produits, commandes payées (stock déjà décrémenté), paiements acceptés, factures
+        $vendus = [];
+        $commandes = [];
+        foreach (self::COMMANDES as $k => [$membre, $jour, $lignesBrutes]) {
+            $id = $k + 1;
+            $lignes = [];
+            $total = 0;
+            foreach ($lignesBrutes as [$n, $q]) {
+                [$nom, , , $prix] = self::PRODUITS[$n - 1];
+                $lignes[] = ['produit' => $n, 'nom' => $nom, 'prix' => $prix, 'quantite' => $q];
+                $total += $prix * $q;
+                $vendus[$n] = ($vendus[$n] ?? 0) + $q;
+            }
+            $quand = $jour * 1440 + 18 * 60;
+            $commandes[] = ['id' => $id, 'membre' => $membre, 'total' => $total, 'quand' => $quand, 'lignes' => $lignes, 'reference' => 'SIM-' . $id, 'numero' => sprintf('F-2026-%05d', $id)];
+        }
+        $produits = [];
+        foreach (self::PRODUITS as $i => [$nom, $desc, $cat, $prix, $stock]) {
+            $produits[] = ['id' => $i + 1, 'nom' => $nom, 'description' => $desc, 'categorie' => $cat, 'prix' => $prix, 'stock' => max(0, $stock - ($vendus[$i + 1] ?? 0)), 'cree_le' => -90 * 1440];
+        }
+        return compact('membres', 'seances', 'presences', 'evenements', 'inscriptions', 'produits', 'commandes');
     }
 
     private static function seance(int $w, int $j, string $hd, string $hf, string $type, string $titre, string $lieu, int $entraineur): array
@@ -209,6 +255,18 @@ final class DonneesDemo
         foreach ($data['inscriptions'] as $i) {
             $st->execute([$i['membre'], $i['evenement'], $d($i['inscrit_le'])]);
         }
+        $st = $ins('INSERT INTO produit (id,nom,description,categorie,prix_centimes,stock,actif,cree_le) VALUES (?,?,?,?,?,?,1,?)');
+        foreach ($data['produits'] as $p) {
+            $st->execute([$p['id'], $p['nom'], $p['description'], $p['categorie'], $p['prix'], $p['stock'], $d($p['cree_le'])]);
+        }
+        foreach ($data['commandes'] as $c) {
+            $ins('INSERT INTO commande (id,membre_id,statut,total_centimes,passee_le) VALUES (?,?,?,?,?)')->execute([$c['id'], $c['membre'], 'payee', $c['total'], $d($c['quand'])]);
+            foreach ($c['lignes'] as $l) {
+                $ins('INSERT INTO commande_ligne (commande_id,produit_id,nom_produit,prix_unitaire_centimes,quantite) VALUES (?,?,?,?,?)')->execute([$c['id'], $l['produit'], $l['nom'], $l['prix'], $l['quantite']]);
+            }
+            $ins('INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VALUES (?,?,?,?,?)')->execute([$c['id'], $c['total'], 'accepte', $c['reference'], $d($c['quand'])]);
+            $ins('INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES (?,?,?,?)')->execute([$c['id'], $c['numero'], $c['total'], $d($c['quand'])]);
+        }
         $db->commit();
     }
 
@@ -254,6 +312,26 @@ final class DonneesDemo
         foreach ($data['inscriptions'] as $i) {
             $lignes[] = '(' . implode(',', [$i['membre'], $i['evenement'], $t($i['inscrit_le'])]) . ')';
         }
-        return $out . "INSERT INTO inscription_evenement (membre_id,evenement_id,inscrit_le) VALUES\n" . implode(",\n", $lignes) . ";\n";
+        $out .= "INSERT INTO inscription_evenement (membre_id,evenement_id,inscrit_le) VALUES\n" . implode(",\n", $lignes) . ";\n\n";
+
+        $lignes = [];
+        foreach ($data['produits'] as $p) {
+            $lignes[] = '(' . implode(',', [$p['id'], $q($p['nom']), $q($p['description']), $q($p['categorie']), $p['prix'], $p['stock'], 1, $t($p['cree_le'])]) . ')';
+        }
+        $out .= "INSERT INTO produit (id,nom,description,categorie,prix_centimes,stock,actif,cree_le) VALUES\n" . implode(",\n", $lignes) . ";\n\n";
+
+        $cmd = $cl = $pay = $fac = [];
+        foreach ($data['commandes'] as $c) {
+            $cmd[] = '(' . implode(',', [$c['id'], $c['membre'], "'payee'", $c['total'], $t($c['quand'])]) . ')';
+            foreach ($c['lignes'] as $l) {
+                $cl[] = '(' . implode(',', [$c['id'], $l['produit'], $q($l['nom']), $l['prix'], $l['quantite']]) . ')';
+            }
+            $pay[] = '(' . implode(',', [$c['id'], $c['total'], "'accepte'", $q($c['reference']), $t($c['quand'])]) . ')';
+            $fac[] = '(' . implode(',', [$c['id'], $q($c['numero']), $c['total'], $t($c['quand'])]) . ')';
+        }
+        return $out . "INSERT INTO commande (id,membre_id,statut,total_centimes,passee_le) VALUES\n" . implode(",\n", $cmd) . ";\n\n"
+            . "INSERT INTO commande_ligne (commande_id,produit_id,nom_produit,prix_unitaire_centimes,quantite) VALUES\n" . implode(",\n", $cl) . ";\n\n"
+            . "INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VALUES\n" . implode(",\n", $pay) . ";\n\n"
+            . "INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES\n" . implode(",\n", $fac) . ";\n";
     }
 }

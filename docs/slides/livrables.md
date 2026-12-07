@@ -12,3 +12,7 @@
 | Justifier l'activité | Statistiques centralisées + exports CSV anti-injection | `Shared/Statistiques`, `Exporter*` |
 | Gérer les membres | Ajout, liste, réinitialisation de mot de passe | `AjouterMembre`, `ListerMembres`, `ReinitialiserMotDePasse` |
 | Événements | Création, inscription avant date limite | `CreerEvenement`, `InscrireEvenement` |
+| Acheter le merch | Vitrine, panier, paiement simulé | `ListerProduits`, `AjouterAuPanier`, `VoirPanier`, `PayerPanier` |
+| Garder une preuve d'achat | Facture numérotée | `GenererFacture` |
+| Alimenter la boutique | Création de produits (admin) | `CreerProduit` |
+| Retrouver ses achats | Historique des commandes | `VoirMesCommandes` |

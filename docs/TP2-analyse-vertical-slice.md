@@ -19,10 +19,10 @@ L'application a été construite **dès le départ** en vertical slices. La proj
 
 | Mesure | Valeur |
 |---|---|
-| Slices (`Features/*`) | 29 |
-| Code des slices hors tests | 2 363 lignes, soit environ 81 lignes par slice |
-| Noyau partagé `Shared/` | 22 fichiers, 1 140 lignes |
-| Dépendances slice → slice | 0 |
+| Slices (`Modules/*/*`) | 37 dans 9 modules |
+| Code des slices hors tests | 3 137 lignes, soit environ 85 lignes par slice |
+| Noyau partagé `Shared/` | 23 fichiers, 1 159 lignes |
+| Dépendances slice → slice d'un autre module hors `Api/` | 0 (test d'architecture) |
 | Usage du noyau par les slices | `Html` 144 appels, `Ui` 135, `Response` 53, `Router` 48, `Layout` 34, `Icones` 21, `Roles` 17, `Statistiques` 13, `Regles` 13, `Postes` 13 |
 | Fichiers à créer pour une nouvelle fonctionnalité | 3 à 4 (`Route`, `Handler`, `View`, `Test`), aucun fichier central modifié |
 
@@ -32,7 +32,7 @@ Même fonctionnalité, « pointer la présence réelle » :
 
 | | Architecture en couches | Vertical slice (Waylo) |
 |---|---|---|
-| Fichiers touchés | `controllers/PresenceController`, `models/Presence`, `views/pointage.php`, `routes.php`, `tests/` | `Features/PointerPresenceReelle/` uniquement |
+| Fichiers touchés | `controllers/PresenceController`, `models/Presence`, `views/pointage.php`, `routes.php`, `tests/` | `Modules/Presences/PointerPresenceReelle/` uniquement |
 | Où est la règle « séance commencée et non annulée » ? | dans le contrôleur ou le modèle, mêlée aux autres | dans `PointerPresenceReelleHandler` |
 | Ajout d'une fonctionnalité | modifier un fichier de routes et plusieurs dossiers | ajouter un dossier |
 | Suppression | retrouver les morceaux dans 4 couches | supprimer le dossier |
@@ -54,7 +54,7 @@ flowchart LR
 ## 3. Gabarit d'une slice
 
 ```text
-Features/<NomDeLaFonctionnalite>/
+Modules/<Module>/<NomDeLaFonctionnalite>/
   Route.php          chemin, rôle requis, entrée de menu, run(Context)
   <Nom>Handler.php   règles métier + SQL, retourne des données
   <Nom>View.php      HTML (via Html:: et Ui::)
@@ -75,11 +75,12 @@ return [
 
 ## 4. Règles de dépendance et vérification
 
-1. Une slice dépend uniquement de `Shared/`.
-2. Une slice n'appelle jamais le `Handler` ou la `View` d'une autre slice.
-3. `Shared/` ne dépend d'aucune slice.
+1. Une slice dépend de `Shared/`, de son module et de l'`Api/` des autres modules.
+2. Une slice n'appelle jamais le `Handler` ou la `View` d'un autre module.
+3. `Shared/` ne dépend d'aucun module.
+4. Dans la boutique, un module ne lit que ses propres tables.
 
-Vérification (mesurée : 0 violation) : recherche, dans chaque slice, des noms `*Handler` / `*View` des 28 autres. Cette vérification peut devenir un test automatique (voir §7).
+Vérification : `tests/ArchitectureTest.php` (528 vérifications au total, 0 en échec) cherche dans chaque module les classes internes des autres modules, et vérifie que la boutique ne touche que ses tables. Une règle, un test.
 
 ## 5. Avantages et inconvénients (cas réels)
 
@@ -90,7 +91,7 @@ Vérification (mesurée : 0 violation) : recherche, dans chaque slice, des noms 
 | Changement localisé | la refonte de `VoirCalendrier` (grille mensuelle, jours voisins, fiche rapide) n'a modifié que sa slice et `Shared/Ui` |
 | Ajout sans toucher l'existant | `ListerSeances`, `VoirEffectif`, `VoirFicheJoueur` ajoutés sans modifier une autre slice |
 | Lecture facile | une fonctionnalité de 80 lignes tient en tête ; on ouvre un dossier |
-| Tests ciblés | 396 vérifications, lançables par slice, sans MySQL |
+| Tests ciblés | 528 vérifications, lançables par slice, sans MySQL |
 | Suppression facile | supprimer le dossier + sa ligne de menu disparaît (le `Router` redécouvre) |
 | Intégration d'un nouveau développeur | un tableau « slice → rôle → règle » suffit (README) |
 
@@ -122,7 +123,20 @@ Vérification (mesurée : 0 violation) : recherche, dans chaque slice, des noms 
 
 | Piste | Gain | Coût estimé |
 |---|---|---|
-| Test d'architecture automatique (aucune slice n'importe une autre) | garde la règle 0 dépendance | 0,5 h |
+| ~~Test d'architecture automatique~~ fait : `tests/ArchitectureTest.php` | garde les frontières | fait |
 | Centraliser « lire une séance » dans `Shared/SeanceDonnees` | supprime 7 duplications | 1 à 2 h |
 | Seuil de 3 usages avant d'ajouter à `Shared/` | freine la croissance du noyau | 0 (règle d'équipe) |
-| Passage en monolithe modulaire si le club grandit | voir TP1 §6 | 2 à 4 jours |
+| Étendre la propriété des tables aux 5 modules du club | frontières complètes | 1 à 2 jours (TP1 §6.3) |
+
+## 8. Cas pratique : la boutique ajoutée en vertical slices
+
+| Besoin | Slice | Module | Fichiers |
+|---|---|---|---|
+| Créer un produit | `CreerProduit` | Catalogue | Route, Handler, View, Test |
+| Voir la vitrine | `ListerProduits` | Catalogue | idem |
+| Mettre au panier | `AjouterAuPanier` | Commande | Route, Handler, Test |
+| Voir / modifier le panier | `VoirPanier`, `RetirerDuPanier` | Commande | idem |
+| Payer | `PayerPanier` | Paiement | Route, Handler, `PrestatairePaiement`, `PrestataireSimule`, Test |
+| Facturer | `GenererFacture` | Facturation | Route, Handler, View, Test |
+
+Trois slices (`PayerPanier`, `GenererFacture`, `AjouterAuPanier`) appellent d'autres modules : c'est le point où l'IA a tendance à recopier du SQL. La règle « seulement via `Api/` » est donc vérifiée par test.

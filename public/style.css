@@ -245,3 +245,20 @@ dl.fiche{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1.2rem;margin:0} 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .cal-liste .liste .corps strong{white-space:normal}
 @media (max-width:640px){.liste .corps strong{white-space:normal}}
+
+/* ---- Boutique du club ---- */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.liste-simple{list-style:none;margin:0 0 .6rem;padding:0} .liste-simple li{padding:.15rem 0}
+tfoot th{border-top:2px solid var(--marine);font-weight:800}
+.produits{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.produit{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);overflow:hidden;display:flex;flex-direction:column}
+.produit-visuel{background:linear-gradient(135deg,var(--marine),var(--bleu));color:#fff;display:grid;place-items:center;height:120px}
+.produit-corps{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.produit h3{font:italic 800 1.2rem/1.1 var(--sport);text-transform:uppercase;letter-spacing:.03em}
+.produit-desc{margin:0;color:var(--discret);font-size:.9rem;flex:1}
+.produit-prix{margin:.2rem 0 0;font:800 1.15rem/1 var(--sport);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.achat{display:flex;gap:.5rem;align-items:center;margin-top:.4rem} .achat input{width:4.2rem;margin:0}
+.facture{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:1.4rem;margin-bottom:1rem}
+.facture header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:3px solid var(--marine);padding-bottom:.6rem;margin-bottom:.8rem}
+.facture h2{font:italic 800 1.5rem/1 var(--sport);text-transform:uppercase}
+@media print{.menu,.nav,header.site,.form-actions,.flash{display:none!important}.facture{box-shadow:none;border:0}}

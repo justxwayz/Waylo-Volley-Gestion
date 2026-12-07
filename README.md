@@ -60,7 +60,7 @@ non annulées, commencées et pointées sont comptées.
 php tests/run.php
 ```
 
-Chaque slice a son test dans son dossier (`Features/<Slice>/<Slice>Test.php`), exécuté sur une base SQLite en mémoire.
+Chaque slice a son test dans son dossier (`Modules/<Module>/<Slice>/<Slice>Test.php`), exécuté sur une base SQLite en mémoire.
 `tests/` contient en plus les tests du noyau (session, rôles, menu, cache des routes, CSV, erreurs) et un test d'ensemble.
 
 ## Rôles
@@ -107,76 +107,52 @@ Par adresse email (même inconnue, pour ne rien révéler) : 5 échecs = un bloc
 **palier 3 : « Trop de tentatives, contactez un admin. »** Seule une réinitialisation de mot de passe par un admin débloque.
 Une connexion réussie remet tout à zéro.
 
-## Architecture : vertical slices
+## Architecture : monolithe modulaire + vertical slices
+
+Un seul déploiement et une seule base, mais le code est rangé en **modules métier** ; chaque module contient des **slices** (une fonctionnalité = un dossier).
 
 ```
 public/index.php          front controller (aucune logique métier ; toute erreur => page lisible)
-Shared/                   noyau minimal : Database, Session, Context, Router (+ cache), Menu, Layout, Html, Response,
-                          Roles, Regles, Csv, SeanceDonnees, SeanceFormulaire, Erreurs, PageErreur
-Features/
-  <NomDeLaSlice>/
-    <Nom>Handler.php      règles métier + SQL (testable, reçoit le PDO et l'heure)
-    <Nom>View.php         HTML de la slice
-    Route.php             URL, rôle requis, entrée de menu (facultative) et contrôleur
-    <Nom>Test.php         tests de la slice
+Shared/                   noyau TECHNIQUE : Database, Session, Context, Router (+ cache), Menu, Layout, Html, Ui, Response,
+                          Roles, Regles, Csv, Prix, SeanceDonnees, SeanceFormulaire, Erreurs, PageErreur
+Modules/
+  Identite/  Planning/  Presences/  Evenements/  Pilotage/        (le club : 29 slices)
+  Catalogue/  Commande/  Paiement/  Facturation/                  (la boutique : 8 slices)
+    Api/<Module>Api.php   interface publique : la seule chose que les autres modules peuvent utiliser
+    <Slice>/
+      <Nom>Handler.php    règles métier + SQL (testable, reçoit le PDO et l'heure)
+      <Nom>View.php       HTML de la slice
+      Route.php           URL, rôle requis, entrée de menu (facultative) et contrôleur
+      <Nom>Test.php       tests de la slice
 db/                       schéma, données de démo, migrations
 docker/, docker-compose.yml
-tests/                    lanceur, tests du noyau, test d'ensemble
+tests/                    lanceur, tests du noyau, ArchitectureTest (frontières entre modules)
 ```
 
-Principes :
-- **Une slice = une fonctionnalité de bout en bout** (entrée, règle métier, SQL, affichage, test).
-- **Ajouter une fonctionnalité = ajouter un dossier.** Le `Router` découvre les `Route.php` ; le `Menu` se construit tout seul
-  à partir des `'menu' => [...]` déclarés par les slices et filtré par rôle (un seul endroit : `Shared/Menu.php`).
-- **Cache des routes** : l'index « chemin => Route.php » est mis en cache (`var/cache/`), une requête ne charge que la slice demandée,
-  et le cache se reconstruit seul quand un `Route.php` change.
-- **Une slice ne dépend pas d'une autre slice**, seulement de `Shared/`. Le code partagé est volontairement petit et ne contient que
-  des règles utilisées par plusieurs slices (`Regles`, `SeanceDonnees`/`SeanceFormulaire` pour les séances).
-- Le temps (`$now`) et la base (`PDO`) sont injectés : les slices se testent sans serveur.
-- Compromis assumé : la factorisation du formulaire de séance (`Shared/SeanceFormulaire`) relie `CreerSeance` et `ModifierSeance`
-  au noyau partagé ; en échange on supprime la duplication.
+Règles vérifiées par `tests/ArchitectureTest.php` : un module ne connaît d'un autre que son `Api/` ; `Shared/` ne dépend d'aucun module ; chaque module de la boutique ne lit et n'écrit que ses propres tables.
 
-### Erreurs de base de données
+## Boutique du club (merch)
 
-Base arrêtée, identifiants refusés, base absente, schéma pas à jour : une page claire avec un conseil (HTTP 503/500),
-le détail technique va dans le journal du serveur, jamais à l'écran (mot de passe masqué). `APP_DEBUG=1` affiche le détail masqué en local.
+Accessible à tous les membres depuis le menu « Boutique » : maillots, vêtements, équipement, goodies.
 
-### Données
+| Module | Slice | Rôle | Règle métier |
+|---|---|---|---|
+| Catalogue | `ListerProduits` | membre | Vitrine filtrable par catégorie ; les produits retirés ne sont pas listés ; rupture et stock faible signalés |
+| Catalogue | `CreerProduit` | admin | Nom obligatoire, prix > 0 saisi en euros, stocké en centimes, stock entier ≥ 0 |
+| Commande | `AjouterAuPanier` | membre | Quantité de 1 à 10, jamais au-delà du stock (panier compris) |
+| Commande | `VoirPanier` / `RetirerDuPanier` | membre | Prix actuels du catalogue ; paiement bloqué si une quantité dépasse le stock |
+| Commande | `VoirMesCommandes` | membre | Prix et totaux figés dans la commande |
+| Paiement | `PayerPanier` | membre | Paiement **simulé** (aucune donnée bancaire) ; refus au-dessus de 500 € pour démontrer l'échec ; transaction unique : stock, commande, paiement, facture |
+| Facturation | `GenererFacture` | membre | Une facture par commande payée, numéro `F-<année>-<n° commande>`, visible par son propriétaire et les admins |
 
-```mermaid
-erDiagram
-  MEMBRE ||--o{ PRESENCE : a
-  SEANCE ||--o{ PRESENCE : concerne
-  MEMBRE ||--o{ INSCRIPTION_EVENEMENT : fait
-  EVENEMENT ||--o{ INSCRIPTION_EVENEMENT : recoit
-  MEMBRE { int id PK
-           string nom
-           string email UK
-           string mot_de_passe
-           enum role "membre|coach|admin"
-           bool actif }
-  SEANCE { int id PK
-           string titre
-           datetime debut
-           datetime fin
-           string lieu
-           enum statut "prevue|annulee" }
-  PRESENCE { int membre_id FK
-             int seance_id FK
-             enum reponse "present|absent|peut_etre|NULL"
-             bool venu "NULL tant que non pointé" }
-  EVENEMENT { int id PK
-              string titre
-              datetime debut
-              datetime date_limite
-              enum statut "prevu|annule" }
-  INSCRIPTION_EVENEMENT { int membre_id FK
-                          int evenement_id FK }
-  TENTATIVE_CONNEXION { string email PK
-                        int echecs
-                        int niveau
-                        datetime bloque_jusqu }
-```
+Comptes de démonstration : `joueur@waylo.local` / `membre1234` (6 commandes de démo dont une facture par commande payée).
+
+## Analyses d'architecture (TP1, TP2, TP3)
+
+- [TP1 - Analyse de l'architecture](docs/TP1-analyse-architecture.md) : monolithe modulaire, avantages/inconvénients, coût d'un durcissement ou d'une extraction en service.
+- [TP2 - Vertical slices](docs/TP2-analyse-vertical-slice.md) : avantages/inconvénients, usage avec l'IA générative, cas de la boutique.
+- [Contextes métier et langage](docs/contextes.md) et [ébauche des slides de l'oral](docs/slides/README.md).
+- Agents d'analyse : `.claude/agents/architecture-analyst.md` et `.claude/agents/vertical-slice-analyst.md`.
 
 ## Workflow Git
 
@@ -186,10 +162,3 @@ fusion dans `main` avec `--no-ff` pour garder l'historique des slices lisible (`
 ## Pistes d'évolution
 
 Capacité maximale et liste d'attente, rappels par email, statistiques de présence, plusieurs équipes.
-
-## Analyses d'architecture (TP1 et TP2)
-
-- [TP1 - Analyse de l'architecture](docs/TP1-analyse-architecture.md) : monolithe en vertical slices, avantages/inconvénients, coût d'un passage au monolithe modulaire ou aux micro-services, schémas et arborescences.
-- [TP2 - Vertical slices](docs/TP2-analyse-vertical-slice.md) : projection, avantages/inconvénients, usage avec l'IA générative.
-- Agents d'analyse réutilisables : `.claude/agents/architecture-analyst.md` et `.claude/agents/vertical-slice-analyst.md`.
-- [Contextes métier et langage](docs/contextes.md) et [ébauche des slides de l'oral](docs/slides/README.md) (impact mapping, priorisation, livrables, risques, POC, livrable risqué). `tests/ArchitectureTest.php` vérifie les contextes et l'absence de dépendance entre slices.

@@ -51,3 +51,22 @@ foreach ($modules as $m) {
         T::check((bool)$ok, "slice $m/$s : Route + Test présents");
     }
 }
+
+// Propriété des données : dans la boutique, chaque module ne lit et n'écrit QUE ses propres tables.
+$tables = [
+    'Catalogue'   => ['produit'],
+    'Commande'    => ['panier_ligne', 'commande', 'commande_ligne'],
+    'Paiement'    => ['paiement'],
+    'Facturation' => ['facture'],
+];
+$intrus = [];
+foreach ($tables as $m => $miennes) {
+    foreach (glob("$racine/Modules/$m/*/*.php") as $f) {
+        if (str_ends_with($f, 'Test.php')) continue;
+        preg_match_all('/\b(?:FROM|JOIN|INTO|UPDATE)\s+([a-z_]+)/i', file_get_contents($f), $mm);
+        foreach ($mm[1] as $t) {
+            if (!in_array(strtolower($t), $miennes, true) && !in_array(strtolower($t), ['select', 'set'], true)) $intrus[] = "$m (" . basename($f) . ") -> $t";
+        }
+    }
+}
+T::check(!$intrus, 'architecture : les modules boutique ne touchent que leurs propres tables' . ($intrus ? ' [' . implode('; ', array_unique($intrus)) . ']' : ''));
