@@ -186,3 +186,9 @@ fusion dans `main` avec `--no-ff` pour garder l'historique des slices lisible (`
 ## Pistes d'évolution
 
 Capacité maximale et liste d'attente, rappels par email, statistiques de présence, plusieurs équipes.
+
+## Analyses d'architecture (TP1 et TP2)
+
+- [TP1 - Analyse de l'architecture](docs/TP1-analyse-architecture.md) : monolithe en vertical slices, avantages/inconvénients, coût d'un passage au monolithe modulaire ou aux micro-services, schémas et arborescences.
+- [TP2 - Vertical slices](docs/TP2-analyse-vertical-slice.md) : projection, avantages/inconvénients, usage avec l'IA générative.
+- Agents d'analyse réutilisables : `.claude/agents/architecture-analyst.md` et `.claude/agents/vertical-slice-analyst.md`.
