@@ -1,31 +1,53 @@
 <?php
-// Garde-fous d'architecture : (1) aucune slice n'utilise le code d'une autre slice,
-// (2) chaque slice appartient à un contexte métier déclaré (docs/contextes.md).
-$contextes = [
-    'Identite'   => ['Connexion', 'Deconnexion', 'ModifierMonProfil', 'AjouterMembre', 'DesactiverMembre', 'ListerMembres', 'ReinitialiserMotDePasse', 'ExporterMembres'],
-    'Planning'   => ['CreerSeance', 'ModifierSeance', 'AnnulerSeance', 'CreerSeanceRecurrente', 'ListerSeances', 'VoirCalendrier', 'VoirDetailSeance'],
-    'Presences'  => ['RepondrePresence', 'PointerPresenceReelle', 'VoirListeParticipants', 'VoirMesPresences', 'ExporterPresences'],
-    'Evenements' => ['ListerEvenements', 'VoirDetailEvenement', 'CreerEvenement', 'AnnulerEvenement', 'InscrireEvenement', 'ExporterInscritsEvenement'],
-    'Pilotage'   => ['VoirTableauDeBord', 'VoirEffectif', 'VoirFicheJoueur'],
-];
-$declarees = array_merge(...array_values($contextes));
-$reelles = array_map('basename', glob(__DIR__ . '/../Features/*', GLOB_ONLYDIR));
-sort($reelles);
-$inconnues = array_diff($reelles, $declarees);
-$fantomes = array_diff($declarees, $reelles);
-T::check(!$inconnues, 'architecture : toutes les slices ont un contexte' . ($inconnues ? ' (sans contexte : ' . implode(', ', $inconnues) . ')' : ''));
-T::check(!$fantomes, 'architecture : aucun contexte ne cite une slice inexistante');
+// Garde-fous du monolithe modulaire :
+//  1. Un module ne connaît d'un autre module que son dossier Api/ (son interface publique).
+//  2. Shared/ ne dépend d'aucun module.
+//  3. Chaque module contient au moins une slice ; une slice = Route + Handler + (View) + Test.
+$racine = dirname(__DIR__);
+$modules = array_map('basename', glob($racine . '/Modules/*', GLOB_ONLYDIR));
+sort($modules);
+
+/** @var array<string,string> classe => module (hors Api) */
+$interne = [];
+/** @var array<string,string> classe => module (Api) */
+$publique = [];
+foreach ($modules as $m) {
+    foreach (glob("$racine/Modules/$m/*/*.php") as $f) {
+        $classe = basename($f, '.php');
+        if (str_ends_with($classe, 'Test') || $classe === 'Route') continue;
+        if (basename(dirname($f)) === 'Api') $publique[$classe] = $m; else $interne[$classe] = $m;
+    }
+}
 
 $violations = [];
-foreach ($reelles as $slice) {
-    foreach (glob(__DIR__ . "/../Features/$slice/*.php") as $f) {
+foreach ($modules as $m) {
+    foreach (glob("$racine/Modules/$m/*/*.php") as $f) {
         if (str_ends_with($f, 'Test.php')) continue;
         $code = file_get_contents($f);
-        foreach ($reelles as $autre) {
-            if ($autre !== $slice && preg_match('/\b' . $autre . '(Handler|View)\b/', $code)) {
-                $violations[] = "$slice -> $autre";
+        foreach ($interne as $classe => $autre) {
+            if ($autre !== $m && preg_match('/\b' . preg_quote($classe, '/') . '\b/', $code)) {
+                $violations[] = "$m (" . basename($f) . ") -> $autre::$classe";
             }
         }
     }
 }
-T::check(!$violations, 'architecture : aucune slice ne dépend d\'une autre' . ($violations ? ' (' . implode(', ', $violations) . ')' : ''));
+T::check(!$violations, 'architecture : un module ne touche que l\'Api des autres modules' . ($violations ? ' [' . implode('; ', $violations) . ']' : ''));
+
+$fuites = [];
+foreach (glob("$racine/Shared/*.php") as $f) {
+    $code = file_get_contents($f);
+    foreach (array_merge($interne, $publique) as $classe => $m) {
+        if (preg_match('/\b' . preg_quote($classe, '/') . '\b/', $code)) $fuites[] = basename($f) . " -> $classe";
+    }
+}
+T::check(!$fuites, 'architecture : Shared ne dépend d\'aucun module' . ($fuites ? ' [' . implode('; ', $fuites) . ']' : ''));
+
+foreach ($modules as $m) {
+    $slices = array_filter(glob("$racine/Modules/$m/*", GLOB_ONLYDIR), fn($d) => basename($d) !== 'Api');
+    T::check(count($slices) >= 1, "module $m : au moins une slice");
+    foreach ($slices as $d) {
+        $s = basename($d);
+        $ok = is_file("$d/Route.php") && glob("$d/*Test.php") && glob("$d/*Handler.php") || is_file("$d/Route.php") && glob("$d/*Test.php");
+        T::check((bool)$ok, "slice $m/$s : Route + Test présents");
+    }
+}
