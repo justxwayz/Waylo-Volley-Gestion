@@ -1,28 +1,29 @@
 # Slide 6 - POC / spikes (simulés)
 
-Les POC ci-dessous sont des comparaisons simulées : le but est de montrer la démarche, pas des mesures.
+Les POC sont des comparaisons simulées : le but est de montrer la démarche, pas des mesures.
 
-## Limitation des tentatives de connexion (sécurité)
+## Paiement du panier : garantir l'intégrité (livrable détaillé en slide 7)
 | Solution | Principe | Pour | Contre | Verdict |
 |---|---|---|---|---|
-| A. Compteur en session | compteur dans la session PHP | trivial | contournable en effaçant le cookie | rejetée |
-| B. Table SQL par e-mail | `tentative_connexion` + paliers | persistant, testable, sans service externe | une écriture par échec | **retenue** |
-| C. Redis | compteur avec expiration | rapide | nouveau service à héberger | rejetée (hors périmètre local) |
-| D. Captcha tiers | défi après N échecs | efficace contre les robots | dépendance externe, vie privée | rejetée |
+| A. Séquence sans transaction | débiter le stock, créer la commande, encaisser, facturer | trivial | un incident au milieu laisse stock débité sans commande | rejetée |
+| B. **Transaction SQL unique** | tout dans `beginTransaction` / `commit`, `UPDATE stock ... WHERE stock >= q` | atomique, testable, sans service externe | suppose une seule base | **retenue** |
+| C. Saga avec compensations | une étape par module, annulation en cas d'échec | compatible micro-services | complexité, états intermédiaires | rejetée en v1 (utile si extraction de la boutique) |
+| D. File de messages + outbox | événements « commande payée » | découplage | infrastructure à héberger | rejetée |
+
+Spike simulé sur la course « dernier exemplaire » : deux acheteurs simultanés ; la solution B décrémente avec une condition (`stock >= q`) et annule tout si une ligne échoue (cas couvert par `PayerPanierTest`).
+
+## Prestataire de paiement
+| Solution | Verdict |
+|---|---|
+| Intégrer un prestataire réel (carte) | rejetée en v1 : conformité PCI-DSS, clés secrètes |
+| **Interface `PrestatairePaiement` + implémentation simulée** | **retenue** : le jour venu, on écrit une autre implémentation |
+| Paiement en main propre (statut posé par l'admin) | possible en alternative simple |
+
+## Limitation des tentatives de connexion (sécurité)
+Table SQL par e-mail avec paliers (retenue) ; rejetés : compteur en session (contournable), Redis (service en plus), captcha tiers (dépendance externe).
 
 ## Exports CSV (sécurité)
-| Solution | Verdict |
-|---|---|
-| Écrire les valeurs telles quelles | rejetée : `=CMD()` exécutable dans Excel |
-| Préfixer par `'` toute cellule commençant par `= + - @` | **retenue** (`Shared/Csv`, testée) |
-| Générer du XLSX avec une bibliothèque | rejetée : dépendance pour un besoin simple |
+Préfixer par `'` toute cellule commençant par `= + - @` (retenu, `Shared/Csv`) ; rejeté : écrire les valeurs telles quelles.
 
-## Rapidité (performance)
-| Solution | Verdict |
-|---|---|
-| Aucune optimisation | rejetée : toutes les slices chargées à chaque requête |
-| Cache de l'index des routes | **retenue** (déjà en place) |
-| Cache applicatif des statistiques | à étudier si le volume dépasse 10 000 présences |
-
-## Lancement local (infra)
-Docker Compose avec ports liés à `127.0.0.1` (retenu) ; alternative : serveur PHP intégré sans MySQL (rejetée : base différente de la cible).
+## Rapidité et infra
+Cache de l'index des routes (retenu, en place) ; Docker Compose avec ports liés à `127.0.0.1` (retenu).

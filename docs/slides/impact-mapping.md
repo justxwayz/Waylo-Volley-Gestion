@@ -12,6 +12,10 @@ Modèle : **Acteur → Impact (objectif métier) → Action (fonctionnalité) �
 | Administrateur | Éviter les erreurs de gestion | Annuler au lieu de supprimer ; désactiver un membre | 0 donnée perdue |
 | Administrateur | Protéger les comptes | Limitation des tentatives de connexion | blocage après 5 échecs |
 | Président / financeurs | Justifier l'activité | Taux de présence du club, export CSV | chiffres identiques sur tous les écrans |
+| Joueur | Acheter l'équipement du club facilement | Boutique, panier, paiement (`ListerProduits`, `AjouterAuPanier`, `PayerPanier`) | achat complet en moins de 2 min |
+| Joueur | Garder une preuve d'achat | Facture (`GenererFacture`) | 1 facture par commande payée |
+| Administrateur | Éviter les ventes impossibles | Stock contrôlé au panier et au paiement | 0 vente au-delà du stock |
+| Trésorier / financeurs | Financer l'équipement par le merch | Catalogue géré par l'admin (`CreerProduit`), commandes tracées | 100 % des ventes facturées |
 | Tous | Utiliser l'outil sur téléphone | Interface adaptée mobile | pages utilisables à 375 px |
 | Tous | Pages rapides | Cache des routes, pagination | moins de 0,5 s par page |
 
@@ -25,5 +29,6 @@ flowchart LR
   A1 --> I2["Mesurer l'assiduité"] --> F2["Pointage 4 statuts"]
   A2 --> I3["Répondre sans effort"] --> F3["Réponse en 2 clics"]
   A3 --> I4["Protéger les comptes"] --> F4["Limitation des tentatives"]
+  A2 --> I6["Acheter le merch"] --> F6["Boutique + panier + paiement"]
   A4 --> I5["Justifier l'activité"] --> F5["Taux unique + export CSV"]
 ```

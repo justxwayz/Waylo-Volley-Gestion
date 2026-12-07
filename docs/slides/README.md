@@ -8,6 +8,6 @@ Ordre de présentation (plan type + impact mapping) :
 4. [Livrables par besoin](livrables.md)
 5. [Risque par livrable](risques.md)
 6. [POC / spikes simulés](poc.md)
-7. [Un livrable risqué : limitation des tentatives](livrable-risque.md)
+7. [Un livrable risqué : le paiement du panier](livrable-risque.md)
 
 Complément : [contextes métier](../contextes.md), [TP1](../TP1-analyse-architecture.md), [TP2](../TP2-analyse-vertical-slice.md).
