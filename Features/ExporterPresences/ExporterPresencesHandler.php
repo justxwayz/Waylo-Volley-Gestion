@@ -25,7 +25,7 @@ final class ExporterPresencesHandler
             $debut = $d->format('Y-m-01 00:00:00');
             $fin = $d->modify('first day of next month')->format('Y-m-d 00:00:00');
         }
-        $sql = 'SELECT s.titre, s.debut, s.lieu, s.statut, m.nom, m.email, p.reponse, p.venu
+        $sql = 'SELECT s.titre, s.debut, s.lieu, s.statut, m.nom, m.email, p.reponse, p.presence_reelle
                 FROM presence p JOIN seance s ON s.id = p.seance_id JOIN membre m ON m.id = p.membre_id'
              . ($debut ? ' WHERE s.debut >= :d AND s.debut < :f' : '') . ' ORDER BY s.debut ASC, m.nom ASC';
         $st = $this->db->prepare($sql);
@@ -43,7 +43,7 @@ final class ExporterPresencesHandler
             return ['ok' => false, 'erreur' => 'Séance introuvable.', 'csv' => null, 'nom' => null];
         }
         $st = $this->db->prepare(
-            'SELECT m.nom, m.email, p.reponse, p.venu FROM membre m
+            'SELECT m.nom, m.email, p.reponse, p.presence_reelle FROM membre m
              LEFT JOIN presence p ON p.membre_id = m.id AND p.seance_id = :s
              WHERE m.actif = 1 OR p.id IS NOT NULL ORDER BY m.nom ASC'
         );
@@ -54,11 +54,11 @@ final class ExporterPresencesHandler
 
     private function ligne(array $r): array
     {
-        $venu = $r['venu'] === null ? '' : ((int)$r['venu'] === 1 ? 'Oui' : 'Non');
+        $reel = $r['presence_reelle'] === null ? '' : Regles::libelleStatutReel($r['presence_reelle']);
         return [
             $r['titre'], Html::dateFr($r['debut']), Html::heure($r['debut']), $r['lieu'],
             $r['statut'] === 'annulee' ? 'Annulée' : 'Prévue',
-            $r['nom'], $r['email'], $r['reponse'] === null ? 'Pas de réponse' : Regles::libelleReponse($r['reponse']), $venu,
+            $r['nom'], $r['email'], $r['reponse'] === null ? 'Pas de réponse' : Regles::libelleReponse($r['reponse']), $reel,
         ];
     }
 }
