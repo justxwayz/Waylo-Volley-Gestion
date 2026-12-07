@@ -1,5 +1,5 @@
 <?php
-// Découvre les routes déclarées par chaque slice (Features/*/Route.php).
+// Découvre les routes déclarées par chaque slice (Modules/<Module>/<Slice>/Route.php).
 // Ajouter une fonctionnalité = ajouter un dossier. Aucun fichier central à modifier.
 //
 // Cache : un index "chemin => fichier Route.php + rôle + menu" est mémorisé sur disque.
@@ -14,7 +14,7 @@ final class Router
     private static function fichiers(): array
     {
         $racine = dirname(__DIR__);
-        $liste = glob($racine . '/Features/*/Route.php') ?: [];
+        $liste = glob($racine . '/Modules/*/*/Route.php') ?: [];
         sort($liste);
         return array_map(fn($f) => substr($f, strlen($racine) + 1), $liste);
     }

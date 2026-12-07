@@ -3,10 +3,10 @@ $racine = dirname(__DIR__);
 
 Router::reinitialiser(true);
 $idx = Router::index();
-T::check(isset($idx['calendrier']) && $idx['calendrier']['file'] === 'Features/VoirCalendrier/Route.php' && $idx['calendrier']['role'] === 'membre', 'index : chemin => fichier de la slice + rôle');
+T::check(isset($idx['calendrier']) && $idx['calendrier']['file'] === 'Modules/Planning/VoirCalendrier/Route.php' && $idx['calendrier']['role'] === 'membre', 'index : chemin => fichier de la slice + rôle');
 
 // Invalidation : ajouter un dossier de slice fait apparaître sa route, le supprimer la fait disparaître
-$dir = $racine . '/Features/ZzTemporaire';
+$dir = $racine . '/Modules/Pilotage/ZzTemporaire';
 @mkdir($dir);
 file_put_contents($dir . '/Route.php', "<?php return ['zz/temp' => ['role' => 'public', 'run' => fn(Context \$c) => Response::html('ok')]];");
 Router::reinitialiser();
