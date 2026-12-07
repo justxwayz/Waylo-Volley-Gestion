@@ -32,6 +32,10 @@
     var m = e.target.getAttribute && e.target.getAttribute('data-confirm');
     if (m && !window.confirm(m)) { e.preventDefault(); }
   });
+  // Sélecteurs mois / année du calendrier : envoi automatique au changement
+  document.querySelectorAll('form[data-auto] select').forEach(function (sel) {
+    sel.addEventListener('change', function () { sel.form.submit(); });
+  });
   // Pointage : bouton "Tous présents"
   var tous = document.querySelector('[data-tous-presents]');
   if (tous) {

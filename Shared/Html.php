@@ -20,4 +20,12 @@ final class Html
     {
         return '<input type="hidden" name="csrf" value="' . self::e($s->csrf()) . '">';
     }
+
+    /** "lundi 7 décembre 2026" */
+    public static function dateLongue(DateTimeImmutable $d): string
+    {
+        $jours = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+        $mois = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+        return $jours[(int)$d->format('N')] . ' ' . $d->format('j') . ' ' . $mois[(int)$d->format('n')] . ' ' . $d->format('Y');
+    }
 }

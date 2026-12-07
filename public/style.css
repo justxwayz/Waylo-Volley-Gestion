@@ -188,6 +188,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .cal-legende{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem;font-size:.82rem;color:var(--discret)}
 .cal-legende span{display:inline-flex;gap:.4rem;align-items:center} .cal-legende i{width:12px;height:12px;border-radius:3px;display:inline-block;border-left:4px solid var(--bleu);background:var(--bleu-pale)}
 .cal-liste{display:none}
+.cal-plus summary{font-size:.72rem;color:var(--bleu);font-weight:600;cursor:pointer;list-style:none;padding:0 .3rem} .cal-plus[open] .cal-item{margin-top:3px}
+.cal-plus summary::-webkit-details-marker{display:none}
 
 /* ---------- Boîte de dialogue ---------- */
 dialog{border:0;border-radius:14px;padding:0;max-width:460px;width:calc(100% - 2rem);box-shadow:0 20px 60px rgba(11,37,69,.35);color:var(--texte)}

@@ -2,25 +2,11 @@
 final class VoirTableauDeBordView
 {
     private const JOURS = ['', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
-    private const MOIS = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
     public static function opts(Context $c, array $d): array
     {
         $actions = Roles::atteint($c->user()['role'], 'admin') ? Ui::bouton('Nouvelle séance', 'primaire', '?p=seance/creer', 'plus') : '';
-        return ['surtitre' => self::dateLongue($c->now), 'actions' => $actions];
-    }
-
-    public static function dateLongue(DateTimeImmutable $d): string
-    {
-        $jours = ['', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-        $mois = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-        return $jours[(int)$d->format('N')] . ' ' . $d->format('j') . ' ' . $mois[(int)$d->format('n')] . ' ' . $d->format('Y');
-    }
-
-    public static function bloc(string $dt, bool $evt = false): string
-    {
-        $t = new DateTimeImmutable($dt);
-        return '<span class="date-bloc' . ($evt ? ' evt' : '') . '"><i>' . self::MOIS[(int)$t->format('n')] . '</i><b>' . $t->format('j') . '</b></span>';
+        return ['surtitre' => Html::dateLongue($c->now), 'actions' => $actions];
     }
 
     public static function render(Context $c, array $d): string
@@ -50,7 +36,7 @@ final class VoirTableauDeBordView
         if (!$s) {
             return Ui::carte(Ui::vide('Aucune séance planifiée.', 'calendrier'), 'Prochaine séance');
         }
-        $quand = self::dateLongue(new DateTimeImmutable($s['debut'])) . ' · ' . Html::heure($s['debut']) . ' – ' . Html::heure($s['fin']);
+        $quand = Html::dateLongue(new DateTimeImmutable($s['debut'])) . ' · ' . Html::heure($s['debut']) . ' – ' . Html::heure($s['fin']);
         $reponse = $s['ma_reponse'] ? Ui::badgeStatut($s['ma_reponse']) : '';
         $actions = Ui::bouton('Voir la séance', 'primaire', '?p=seance&id=' . (int)$s['id'], 'ballon');
         $role = $c->user()['role'];
@@ -73,7 +59,7 @@ final class VoirTableauDeBordView
             $pointe = (int)$s['nb_pointes'] > 0;
             $total = (int)$s['nb_la'] + (int)$s['nb_absents'];
             $pct = $total > 0 ? (int)round(100 * $s['nb_la'] / $total) : 0;
-            $h .= '<li>' . self::bloc($s['debut']) . '<div class="corps"><a href="?p=seance&id=' . (int)$s['id'] . '"><strong>' . Html::e($s['titre']) . '</strong></a>'
+            $h .= '<li>' . Ui::dateBloc($s['debut']) . '<div class="corps"><a href="?p=seance&id=' . (int)$s['id'] . '"><strong>' . Html::e($s['titre']) . '</strong></a>'
                 . '<span>' . Html::heure($s['debut']) . ' · ' . Html::e(TypesSeance::libelle($s['type'])) . '</span></div>'
                 . ($pointe ? '<div style="text-align:right;min-width:120px"><strong>' . (int)$s['nb_la'] . ' présents</strong><div class="barre" title="' . $pct . ' %"><i style="width:' . $pct . '%"></i></div></div>'
                            : '<span class="badge">À pointer</span>') . '</li>';
@@ -85,7 +71,7 @@ final class VoirTableauDeBordView
     {
         $h = '<ul class="liste">';
         foreach ($l as $s) {
-            $h .= '<li>' . self::bloc($s['debut']) . '<div class="corps"><a href="?p=seance&id=' . (int)$s['id'] . '"><strong>' . Html::e($s['titre']) . '</strong></a><span>'
+            $h .= '<li>' . Ui::dateBloc($s['debut']) . '<div class="corps"><a href="?p=seance&id=' . (int)$s['id'] . '"><strong>' . Html::e($s['titre']) . '</strong></a><span>'
                 . Html::heure($s['debut']) . ' · ' . Html::e($s['lieu']) . '</span></div><a class="btn btn-secondaire btn-petit" href="?p=seance&id=' . (int)$s['id'] . '">Répondre</a></li>';
         }
         return Ui::carte($h . '</ul>', 'Votre réponse est attendue');
@@ -98,7 +84,7 @@ final class VoirTableauDeBordView
         }
         $h = '<ul class="liste">';
         foreach ($l as $e) {
-            $h .= '<li>' . self::bloc($e['debut'], true) . '<div class="corps"><a href="?p=evenement&id=' . (int)$e['id'] . '"><strong>' . Html::e($e['titre']) . '</strong></a><span>'
+            $h .= '<li>' . Ui::dateBloc($e['debut'], true) . '<div class="corps"><a href="?p=evenement&id=' . (int)$e['id'] . '"><strong>' . Html::e($e['titre']) . '</strong></a><span>'
                 . Html::heure($e['debut']) . ' · ' . (int)$e['nb_inscrits'] . ' inscrit(s)' . ((int)$e['moi'] ? ' · vous êtes inscrit' : '') . '</span></div></li>';
         }
         return Ui::carte($h . '</ul>', 'Événements à venir', '', '<a class="btn btn-discret btn-petit" href="?p=evenements">Tout voir</a>');

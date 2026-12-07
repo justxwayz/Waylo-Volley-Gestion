@@ -75,4 +75,13 @@ final class Ui
         $min = max(0, (int)round(((new DateTimeImmutable($fin))->getTimestamp() - (new DateTimeImmutable($debut))->getTimestamp()) / 60));
         return intdiv($min, 60) . ' h' . ($min % 60 ? ' ' . str_pad((string)($min % 60), 2, '0', STR_PAD_LEFT) : '');
     }
+
+    private const MOIS_COURTS = ['', 'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+    /** Petit bloc "calendrier" (mois abrégé + numéro du jour). */
+    public static function dateBloc(string $dt, bool $evenement = false): string
+    {
+        $t = new DateTimeImmutable($dt);
+        return '<span class="date-bloc' . ($evenement ? ' evt' : '') . '"><i>' . self::MOIS_COURTS[(int)$t->format('n')] . '</i><b>' . $t->format('j') . '</b></span>';
+    }
 }
