@@ -8,6 +8,8 @@ CREATE TABLE membre (
   mot_de_passe VARCHAR(255) NOT NULL,
   role ENUM('membre','coach','admin') NOT NULL DEFAULT 'membre',
   actif TINYINT(1) NOT NULL DEFAULT 1,
+  poste ENUM('passeur','reception_attaque','central','pointu','libero') NULL,
+  numero_maillot TINYINT UNSIGNED NULL,
   cree_le DATETIME NOT NULL
 ) ENGINE=InnoDB;
 
@@ -18,8 +20,11 @@ CREATE TABLE seance (
   fin DATETIME NOT NULL,
   lieu VARCHAR(150) NOT NULL,
   statut ENUM('prevue','annulee') NOT NULL DEFAULT 'prevue',
+  type ENUM('technique','physique','jeu','match') NOT NULL DEFAULT 'technique',
+  entraineur_id INT NULL,
   cree_le DATETIME NOT NULL,
-  INDEX idx_seance_debut (debut)
+  INDEX idx_seance_debut (debut),
+  FOREIGN KEY (entraineur_id) REFERENCES membre(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE presence (
@@ -28,7 +33,7 @@ CREATE TABLE presence (
   seance_id INT NOT NULL,
   reponse ENUM('present','absent','peut_etre') NULL,
   reponse_le DATETIME NULL,
-  venu TINYINT(1) NULL,
+  presence_reelle ENUM('present','retard','absent','excuse') NULL,
   UNIQUE KEY uniq_presence (membre_id, seance_id),
   FOREIGN KEY (membre_id) REFERENCES membre(id),
   FOREIGN KEY (seance_id) REFERENCES seance(id)
