@@ -30,3 +30,10 @@ $ctx->post['csrf'] = $ctx->session->csrf();
 $resp = Router::dispatch($ctx, 'seance/recurrente');
 T::check($resp->redirect === '?p=calendrier&m=2026-04' && $nb() === 8, 'route POST : 4 samedis créés, redirection vers le mois concerné');
 T::check(Router::dispatch(TestDb::ctx($db, ['id' => 2, 'nom' => 'C', 'role' => 'coach']), 'seance/recurrente')->status === 403, 'réservé aux admins (403)');
+
+// ---- type et entraîneur sur toutes les occurrences
+$cr = TestDb::membre($db, 'Coach Rec', 'coach');
+$hr = new CreerSeanceRecurrenteHandler($db);
+$r = $hr->handle('Physique du mardi', 'Gymnase', [2], '19:30', '21:00', '2027-06-01', '2027-06-30', new DateTimeImmutable('2027-05-01'), 'physique', $cr);
+T::check($r['ok'] && (int)$db->query("SELECT COUNT(*) FROM seance WHERE titre='Physique du mardi' AND type='physique' AND entraineur_id=$cr")->fetchColumn() === $r['creees'] && $r['creees'] === 5, 'type et entraîneur appliqués aux 5 mardis de juin 2027');
+T::check($hr->handle('Z', 'G', [2], '19:30', '21:00', '2027-06-01', '2027-06-30', new DateTimeImmutable('2027-05-01'), 'bidon')['ok'] === false, 'type invalide refusé');

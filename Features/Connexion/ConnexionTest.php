@@ -55,7 +55,7 @@ T::check((new LimiteTentatives($db))->etat('dana@test.local')['echecs'] === 0, '
 $ctx = TestDb::ctx($db, null, post: ['email' => 'alice@test.local', 'mot_de_passe' => 'secret123', 'csrf' => 'x']);
 $ctx->post['csrf'] = $ctx->session->csrf();
 $resp = Router::dispatch($ctx, 'connexion');
-T::check($resp->redirect === '?p=calendrier' && $ctx->user()['nom'] === 'Alice', 'route POST : connexion + redirection calendrier');
+T::check($resp->redirect === '?p=tableau-de-bord' && $ctx->user()['nom'] === 'Alice', 'route POST : connexion + redirection tableau de bord');
 $ctx2 = TestDb::ctx($db, null, post: ['email' => 'carl@test.local', 'mot_de_passe' => 'x', 'csrf' => 'x']);
 $ctx2->post['csrf'] = $ctx2->session->csrf();
 T::check(Router::dispatch($ctx2, 'connexion')->status === 429, 'route : compte bloqué => HTTP 429');
