@@ -1,9 +1,9 @@
-# Présentation client — Waylo Volley (13 slides)
+# Présentation client — Waylo Volley (15 slides)
 
 Public : un client non technique (bureau du club). Durée visée : 20 à 25 minutes, ~1,5 à 2 minutes par slide.
 Diaporama publié sous forme d'artifact « Waylo Volley — présentation client » ; chaque slide porte ses notes orateur.
 
-Fil conducteur : contexte → besoins → objectifs → périmètre → solution → fonctions (séances, boutique, paiement) → choix techniques → fiabilité → risques → suite.
+Fil conducteur : contexte → besoins → objectifs → périmètre → solution → fonctions (séances, boutique, paiement) → choix techniques → fiabilité → suite.
 
 | # | Slide | Message à faire passer | Support visuel |
 |---|-------|------------------------|----------------|
@@ -16,10 +16,12 @@ Fil conducteur : contexte → besoins → objectifs → périmètre → solution
 | 7 | Séances et présences | Parcours en 5 étapes, de la création au suivi | Étapes + capture réelle |
 | 8 | Boutique | 12 produits, 4 catégories, stock contrôlé, prix figés | Capture réelle |
 | 9 | Paiement | Achat « tout ou rien », refus géré, facture automatique, aucune donnée bancaire | Flux + capture de facture |
-| 10 | Choix techniques | Choix comparés et justifiés (monolithe modulaire 4,6 / PHP 4,8 / MySQL 4,8) | Tableau |
-| 11 | Fiabilité | 535 vérifications, 0 échec ; 51 ms max pour 500 ms visés ; 7 protections OWASP ; 0 € | Indicateurs |
-| 12 | Risques et faisabilité | Risques notés par gravité ; faisabilité haute en local, moyenne en production ; 25 jours sur 25 | Tableau + badges |
-| 13 | Suite | Trois étapes et trois décisions attendues | Frise + liste |
+| 10 | Archi 1/3 : style | Monolithe classique (3,7) et micro-services (2,3) écartés ; monolithe modulaire retenu (4,6) | Tableau options, sources Fowler et Shopify |
+| 11 | Archi 2/3 : outils | PHP natif (4,8), MySQL 8.4 (4,8), pages serveur ; PHP 8.3 à migrer | Tableau, sources php.net, MySQL, OWASP |
+| 12 | Archi 3/3 : rangement du code | MVC classique et clean/hexagonale écartés ; tranches verticales retenues | Tableau, sources Bogard, Cockburn, Martin |
+| 13 | Architecture retenue | Schéma navigateur, application, base, paiement simulé ; besoins non fonctionnels et preuves (535 tests, 51 ms, 0 €) | Schéma + tableau |
+| 14 | Faisabilité | Temps, budget, équipe, infrastructure, sécurité, puis verdict : haute en local, moyenne en production | Tableau + verdict |
+| 15 | Suite | Trois étapes et trois décisions attendues | Frise + liste |
 
 ## Honnêteté des chiffres
 
