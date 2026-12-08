@@ -20,7 +20,7 @@ final class TestDb
         $db->exec("CREATE TABLE commande (id INTEGER PRIMARY KEY AUTOINCREMENT, membre_id INTEGER, statut TEXT DEFAULT 'en_attente', total_centimes INTEGER, passee_le TEXT)");
         $db->exec('CREATE TABLE commande_ligne (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER, produit_id INTEGER, nom_produit TEXT, prix_unitaire_centimes INTEGER, quantite INTEGER)');
         $db->exec('CREATE TABLE paiement (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER, montant_centimes INTEGER, statut TEXT, reference TEXT, tente_le TEXT)');
-        $db->exec('CREATE TABLE facture (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER UNIQUE, numero TEXT UNIQUE, total_centimes INTEGER, emise_le TEXT)');
+        $db->exec('CREATE TABLE facture (id INTEGER PRIMARY KEY AUTOINCREMENT, commande_id INTEGER UNIQUE, annee INTEGER, sequence INTEGER, numero TEXT UNIQUE, total_centimes INTEGER, emise_le TEXT, lieu TEXT, banque TEXT, debiteur TEXT, UNIQUE(annee, sequence))');
         return $db;
     }
 

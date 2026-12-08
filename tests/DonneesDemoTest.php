@@ -18,6 +18,7 @@ T::check(count(Statistiques::evenementsAVenir($db, $ajd, 5)) >= 2, 'événements
 T::check($n('SELECT COUNT(*) FROM produit WHERE actif = 1') >= 10 && $n('SELECT COUNT(DISTINCT categorie) FROM produit') === 4, 'boutique : au moins 10 produits dans les 4 catégories');
 T::check($n("SELECT COUNT(*) FROM produit WHERE stock = 0") >= 1 && $n('SELECT COUNT(*) FROM produit WHERE stock BETWEEN 1 AND 3') >= 1, 'boutique : une rupture et un stock faible');
 T::check($n("SELECT COUNT(*) FROM commande WHERE statut = 'payee'") === $n('SELECT COUNT(*) FROM facture') && $n('SELECT COUNT(*) FROM paiement') === $n('SELECT COUNT(*) FROM facture'), 'boutique : chaque commande payée a son paiement et sa facture');
+T::check($n('SELECT COUNT(*) FROM facture') === $n('SELECT MAX(sequence) FROM facture WHERE annee = 2026') && $n("SELECT COUNT(*) FROM facture WHERE debiteur = '' OR lieu = '' OR banque = ''") === 0, 'factures de démo : numérotation continue et mentions complètes');
 T::check($n('SELECT COUNT(*) FROM commande c WHERE c.total_centimes <> (SELECT SUM(prix_unitaire_centimes * quantite) FROM commande_ligne l WHERE l.commande_id = c.id)') === 0, 'boutique : le total de chaque commande = somme de ses lignes');
 T::check(DonneesDemo::generer() === DonneesDemo::generer(), 'génération déterministe');
 T::check(file_get_contents(__DIR__ . '/../db/02-seed.sql') === DonneesDemo::sql(), 'db/02-seed.sql est à jour (php db/demo/generer-seed.php)');

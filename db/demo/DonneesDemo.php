@@ -78,6 +78,10 @@ final class DonneesDemo
     ];
 
     /** @return array{membres:array,seances:array,presences:array,evenements:array,inscriptions:array} (dates en minutes depuis lundi 00:00) */
+    // Mentions des factures de démonstration (identiques au lieu par défaut du club et au prestataire simulé).
+    private const LIEU_CLUB = 'Lyon';
+    private const BANQUE = 'Banque simulée';
+
     public static function generer(): array
     {
         mt_srand(self::GRAINE);
@@ -178,7 +182,7 @@ final class DonneesDemo
                 $vendus[$n] = ($vendus[$n] ?? 0) + $q;
             }
             $quand = $jour * 1440 + 18 * 60;
-            $commandes[] = ['id' => $id, 'membre' => $membre, 'total' => $total, 'quand' => $quand, 'lignes' => $lignes, 'reference' => 'SIM-' . $id, 'numero' => sprintf('F-2026-%05d', $id)];
+            $commandes[] = ['id' => $id, 'membre' => $membre, 'total' => $total, 'quand' => $quand, 'lignes' => $lignes, 'reference' => 'SIM-' . $id, 'sequence' => $k + 1, 'numero' => sprintf('F-2026-%05d', $k + 1), 'debiteur' => (string)(array_values(array_filter($membres, fn($m) => $m['id'] === $membre))[0]['nom'] ?? '')];
         }
         $produits = [];
         foreach (self::PRODUITS as $i => [$nom, $desc, $cat, $prix, $stock]) {
@@ -265,7 +269,7 @@ final class DonneesDemo
                 $ins('INSERT INTO commande_ligne (commande_id,produit_id,nom_produit,prix_unitaire_centimes,quantite) VALUES (?,?,?,?,?)')->execute([$c['id'], $l['produit'], $l['nom'], $l['prix'], $l['quantite']]);
             }
             $ins('INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VALUES (?,?,?,?,?)')->execute([$c['id'], $c['total'], 'accepte', $c['reference'], $d($c['quand'])]);
-            $ins('INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES (?,?,?,?)')->execute([$c['id'], $c['numero'], $c['total'], $d($c['quand'])]);
+            $ins('INSERT INTO facture (commande_id,annee,sequence,numero,total_centimes,emise_le,lieu,banque,debiteur) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$c['id'], 2026, $c['sequence'], $c['numero'], $c['total'], $d($c['quand']), self::LIEU_CLUB, self::BANQUE, $c['debiteur']]);
         }
         $db->commit();
     }
@@ -327,11 +331,11 @@ final class DonneesDemo
                 $cl[] = '(' . implode(',', [$c['id'], $l['produit'], $q($l['nom']), $l['prix'], $l['quantite']]) . ')';
             }
             $pay[] = '(' . implode(',', [$c['id'], $c['total'], "'accepte'", $q($c['reference']), $t($c['quand'])]) . ')';
-            $fac[] = '(' . implode(',', [$c['id'], $q($c['numero']), $c['total'], $t($c['quand'])]) . ')';
+            $fac[] = '(' . implode(',', [$c['id'], 2026, $c['sequence'], $q($c['numero']), $c['total'], $t($c['quand']), $q(self::LIEU_CLUB), $q(self::BANQUE), $q($c['debiteur'])]) . ')';
         }
         return $out . "INSERT INTO commande (id,membre_id,statut,total_centimes,passee_le) VALUES\n" . implode(",\n", $cmd) . ";\n\n"
             . "INSERT INTO commande_ligne (commande_id,produit_id,nom_produit,prix_unitaire_centimes,quantite) VALUES\n" . implode(",\n", $cl) . ";\n\n"
             . "INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VALUES\n" . implode(",\n", $pay) . ";\n\n"
-            . "INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES\n" . implode(",\n", $fac) . ";\n";
+            . "INSERT INTO facture (commande_id,annee,sequence,numero,total_centimes,emise_le,lieu,banque,debiteur) VALUES\n" . implode(",\n", $fac) . ";\n";
     }
 }
