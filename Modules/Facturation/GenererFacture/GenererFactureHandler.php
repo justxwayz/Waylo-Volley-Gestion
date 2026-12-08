@@ -1,13 +1,15 @@
 <?php
 // SLICE GenererFacture : émission et affichage de la facture d'une commande PAYÉE.
-// Règles : une seule facture par commande (idempotent) ; numéro F-<année>-<n° de commande sur 5 chiffres> ;
-// montants repris de la commande (figés), jamais du catalogue ; visible par son propriétaire et par un administrateur.
+// Règles : une seule facture par commande (idempotent) ; numéro F-<année>-<séquence sur 5 chiffres>, unique,
+// chronologique et CONTINU dans l'année (une commande annulée ne consomme aucun numéro) ;
+// mentions figées à l'émission : date, lieu, banque débitée, débiteur ; montants repris de la commande, jamais du catalogue ;
+// visible par son propriétaire et par un administrateur.
 final class GenererFactureHandler
 {
     public function __construct(private PDO $db) {}
 
     /** Émet la facture si elle n'existe pas. @return array{ok:bool,erreur:?string,facture:?array} */
-    public function emettre(int $commandeId, DateTimeImmutable $now): array
+    public function emettre(int $commandeId, DateTimeImmutable $now, string $banque = 'Banque simulée'): array
     {
         $commande = (new CommandeApi($this->db))->commande($commandeId);
         if (!$commande) {
@@ -18,9 +20,13 @@ final class GenererFactureHandler
         }
         $existante = $this->facture($commandeId);
         if (!$existante) {
-            $numero = sprintf('F-%s-%05d', $now->format('Y'), $commandeId);
-            $this->db->prepare('INSERT INTO facture (commande_id, numero, total_centimes, emise_le) VALUES (?,?,?,?)')
-                ->execute([$commandeId, $numero, $commande['total_centimes'], $now->format('Y-m-d H:i:s')]);
+            $annee = (int)$now->format('Y');
+            $s = $this->db->prepare('SELECT COALESCE(MAX(sequence), 0) + 1 FROM facture WHERE annee = ?');
+            $s->execute([$annee]);
+            $sequence = (int)$s->fetchColumn();
+            $debiteur = (new MembreApi($this->db))->nom($commande['membre_id']) ?? 'Client inconnu';
+            $this->db->prepare('INSERT INTO facture (commande_id, annee, sequence, numero, total_centimes, emise_le, lieu, banque, debiteur) VALUES (?,?,?,?,?,?,?,?,?)')
+                ->execute([$commandeId, $annee, $sequence, sprintf('F-%d-%05d', $annee, $sequence), $commande['total_centimes'], $now->format('Y-m-d H:i:s'), Club::lieu(), $banque, $debiteur]);
             $existante = $this->facture($commandeId);
         }
         return ['ok' => true, 'erreur' => null, 'facture' => $existante];
@@ -37,13 +43,12 @@ final class GenererFactureHandler
         if (!$r['ok']) {
             return $r + ['commande' => null, 'client' => null];
         }
-        $client = (new MembreApi($this->db))->nom($commande['membre_id']) ?? 'Client inconnu';
-        return ['ok' => true, 'erreur' => null, 'facture' => $r['facture'], 'commande' => $commande, 'client' => $client];
+        return ['ok' => true, 'erreur' => null, 'facture' => $r['facture'], 'commande' => $commande, 'client' => $r['facture']['debiteur']];
     }
 
     private function facture(int $commandeId): ?array
     {
-        $s = $this->db->prepare('SELECT id, commande_id, numero, total_centimes, emise_le FROM facture WHERE commande_id = ?');
+        $s = $this->db->prepare('SELECT id, commande_id, numero, total_centimes, emise_le, lieu, banque, debiteur FROM facture WHERE commande_id = ?');
         $s->execute([$commandeId]);
         return $s->fetch() ?: null;
     }

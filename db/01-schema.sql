@@ -129,8 +129,14 @@ CREATE TABLE paiement (
 CREATE TABLE facture (
   id INT AUTO_INCREMENT PRIMARY KEY,
   commande_id INT NOT NULL UNIQUE,
+  annee SMALLINT UNSIGNED NOT NULL,
+  sequence INT UNSIGNED NOT NULL,
   numero VARCHAR(20) NOT NULL UNIQUE,
   total_centimes INT UNSIGNED NOT NULL,
   emise_le DATETIME NOT NULL,
+  lieu VARCHAR(80) NOT NULL,
+  banque VARCHAR(60) NOT NULL,
+  debiteur VARCHAR(120) NOT NULL,
+  UNIQUE KEY facture_annee_sequence (annee, sequence),
   FOREIGN KEY (commande_id) REFERENCES commande(id)
 ) ENGINE=InnoDB;

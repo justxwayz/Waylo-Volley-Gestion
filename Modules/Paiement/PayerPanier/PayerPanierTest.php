@@ -18,6 +18,7 @@ T::check($n('SELECT stock FROM produit WHERE id = ' . $maillot) === 3 && $n('SEL
 T::check($api->commande($r['commande_id'])['statut'] === 'payee' && $api->commande($r['commande_id'])['total_centimes'] === 7800, 'commande payée, total 78,00 €');
 T::check(!$api->lignesPanier($lea), 'panier vidé après paiement');
 T::check($n('SELECT COUNT(*) FROM facture WHERE commande_id = ' . $r['commande_id']) === 1, 'facture émise automatiquement');
+T::check($n("SELECT COUNT(*) FROM facture WHERE commande_id = " . $r['commande_id'] . " AND banque = 'Banque simulée' AND debiteur <> ''") === 1, 'facture : banque débitée et débiteur renseignés');
 T::check($db->query('SELECT statut FROM paiement')->fetchColumn() === 'accepte', 'paiement tracé (accepté)');
 
 // stock insuffisant

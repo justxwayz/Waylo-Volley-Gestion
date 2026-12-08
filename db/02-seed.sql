@@ -676,10 +676,10 @@ INSERT INTO paiement (commande_id,montant_centimes,statut,reference,tente_le) VA
 (5,6300,'accepte','SIM-5',DATE_ADD(@lundi, INTERVAL -1800 MINUTE)),
 (6,4200,'accepte','SIM-6',DATE_ADD(@lundi, INTERVAL -360 MINUTE));
 
-INSERT INTO facture (commande_id,numero,total_centimes,emise_le) VALUES
-(1,'F-2026-00001',5400,DATE_ADD(@lundi, INTERVAL -27720 MINUTE)),
-(2,'F-2026-00002',4500,DATE_ADD(@lundi, INTERVAL -21960 MINUTE)),
-(3,'F-2026-00003',6500,DATE_ADD(@lundi, INTERVAL -11880 MINUTE)),
-(4,'F-2026-00004',5800,DATE_ADD(@lundi, INTERVAL -7560 MINUTE)),
-(5,'F-2026-00005',6300,DATE_ADD(@lundi, INTERVAL -1800 MINUTE)),
-(6,'F-2026-00006',4200,DATE_ADD(@lundi, INTERVAL -360 MINUTE));
+INSERT INTO facture (commande_id,annee,sequence,numero,total_centimes,emise_le,lieu,banque,debiteur) VALUES
+(1,2026,1,'F-2026-00001',5400,DATE_ADD(@lundi, INTERVAL -27720 MINUTE),'Lyon','Banque simulée','Léa Fontaine'),
+(2,2026,2,'F-2026-00002',4500,DATE_ADD(@lundi, INTERVAL -21960 MINUTE),'Lyon','Banque simulée','Hugo Laurent'),
+(3,2026,3,'F-2026-00003',6500,DATE_ADD(@lundi, INTERVAL -11880 MINUTE),'Lyon','Banque simulée','Camille Girard'),
+(4,2026,4,'F-2026-00004',5800,DATE_ADD(@lundi, INTERVAL -7560 MINUTE),'Lyon','Banque simulée','Inès Lefebvre'),
+(5,2026,5,'F-2026-00005',6300,DATE_ADD(@lundi, INTERVAL -1800 MINUTE),'Lyon','Banque simulée','Chloé Vincent'),
+(6,2026,6,'F-2026-00006',4200,DATE_ADD(@lundi, INTERVAL -360 MINUTE),'Lyon','Banque simulée','Léa Fontaine');

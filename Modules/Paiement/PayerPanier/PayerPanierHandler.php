@@ -51,7 +51,7 @@ final class PayerPanierHandler
             }
             $this->commandes->changerStatut($commandeId, 'payee');
             $this->commandes->viderPanier($membreId);
-            $this->facturation->emettre($commandeId, $now);
+            $this->facturation->emettre($commandeId, $now, $res['banque']);
             $this->db->commit();
             return ['ok' => true, 'erreur' => null, 'commande_id' => $commandeId];
         } catch (Throwable $e) {

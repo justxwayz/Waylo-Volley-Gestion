@@ -261,4 +261,10 @@ tfoot th{border-top:2px solid var(--marine);font-weight:800}
 .facture{background:#fff;border:1px solid var(--trait);border-radius:var(--rayon);box-shadow:var(--ombre);padding:1.4rem;margin-bottom:1rem}
 .facture header{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-bottom:3px solid var(--marine);padding-bottom:.6rem;margin-bottom:.8rem}
 .facture h2{font:italic 800 1.5rem/1 var(--sport);text-transform:uppercase}
+.facture .parties{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.8rem}
+.facture .reglement{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.8rem}
+.tampon{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:9.5rem;height:9.5rem;border:3px double var(--marine);border-radius:50%;color:var(--marine);opacity:.8;transform:rotate(-9deg);text-align:center;font:800 .8rem/1.2 var(--sport);text-transform:uppercase}
+.tampon-statut{font-size:1.5rem;letter-spacing:.12em;border-top:2px solid var(--marine);border-bottom:2px solid var(--marine);padding:.1rem .4rem;margin:.2rem 0}
+.tampon-date{font-size:.65rem;font-weight:700}
+@media(max-width:560px){.facture .parties{grid-template-columns:1fr}.facture .reglement{flex-direction:column;align-items:flex-start}}
 @media print{.menu,.nav,header.site,.form-actions,.flash{display:none!important}.facture{box-shadow:none;border:0}}

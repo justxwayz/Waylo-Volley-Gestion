@@ -143,7 +143,7 @@ Accessible à tous les membres depuis le menu « Boutique » : maillots, vêteme
 | Commande | `VoirPanier` / `RetirerDuPanier` | membre | Prix actuels du catalogue ; paiement bloqué si une quantité dépasse le stock |
 | Commande | `VoirMesCommandes` | membre | Prix et totaux figés dans la commande |
 | Paiement | `PayerPanier` | membre | Paiement **simulé** (aucune donnée bancaire) ; refus au-dessus de 500 € pour démontrer l'échec ; transaction unique : stock, commande, paiement, facture |
-| Facturation | `GenererFacture` | membre | Une facture par commande payée, numéro `F-<année>-<n° commande>`, visible par son propriétaire et les admins |
+| Facturation | `GenererFacture` | membre | Une facture par commande payée, générée automatiquement : numéro `F-<année>-<séquence continue>`, date, lieu, banque débitée, débiteur, mention de TVA, tampon du club ; visible par son propriétaire et les admins |
 
 Comptes de démonstration : `joueur@waylo.local` / `membre1234` (6 commandes de démo dont une facture par commande payée).
 
