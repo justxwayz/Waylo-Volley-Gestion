@@ -22,7 +22,22 @@ Waylo Volley est une application de gestion de club (membres, séances, présenc
 | Surveillance normative | Page OWASP Top 10 et blog de l'OWASP ; page « Mentions obligatoires sur une facture » de Service-Public relue à chaque évolution annoncée. |
 | Surveillance législative | Lettre d'information de la CNIL et rubrique « Développeur » de son site. |
 | Rythme | Revue mensuelle de 30 minutes ; revue immédiate en cas d'alerte de sécurité. |
-| Capture d'écran de l'abonnement | À joindre au dossier (flux ou « Watch » configuré) : à faire par l'étudiant, voir §8. |
+| Abonnements | Méthode **simulée pour l'exercice** : voir §2 bis. |
+
+### 2 bis. Abonnements aux sources (méthode simulée)
+
+> **Statut : simulation.** Les abonnements ci-dessous décrivent la méthode qu'appliquerait le club ; aucun compte n'a été réellement configuré dans le cadre de ce dossier, et aucune capture d'écran n'est fournie. En conditions réelles, il suffit de les activer un par un.
+
+| Source suivie | Mode d'abonnement | Fréquence de lecture | Responsable | Déclencheur d'action |
+|---|---|---|---|---|
+| php.net (versions, sécurité) | GitHub « Watch → Releases » sur `php/php-src` | À chaque publication | Développeur | Version corrective de sécurité : mise à jour sous 7 jours |
+| MySQL (notes de version) | Page de notes de version 8.4, relue | Mensuelle | Développeur | Fin de support annoncée : planifier la migration |
+| OWASP | Lettre d'information et page Top 10 | Trimestrielle | Développeur | Nouvelle édition : revoir la matrice de risques |
+| CNIL | Lettre d'information « professionnels » | Mensuelle | Président du club | Nouvelle recommandation : mettre à jour le registre de traitements |
+| Service-Public (facturation) | Page « Mentions obligatoires sur une facture », relue | À chaque échéance annoncée (1er sept. 2026 et 1er sept. 2027) | Trésorier | Nouvelle mention : adapter le modèle de facture |
+| Blogs d'architecture (Fowler, Bogard, Shopify Engineering) | Flux RSS dans un agrégateur | Mensuelle | Développeur | Retour d'expérience pertinent : l'ajouter au journal (§7) |
+
+Chaque lecture produit, au besoin, une ligne dans le journal (§7), ce qui rend la veille traçable sans outil externe.
 
 ## 3. Grille de fiabilité (Cr1.3)
 
@@ -85,12 +100,12 @@ Répartition : 11 sources en anglais sur 14, 3 en français ; 7 sources officiel
 | D8 | La chaîne d'approvisionnement logicielle est une catégorie OWASP à part entière. | S9 | Aucune dépendance Composer : superficie d'attaque réduite. Les images Docker (PHP, MySQL) sont la seule dépendance à surveiller. | Appliqué |
 | D9 | PSR-12 est le standard de style PHP ; PHP-FIG publie un PER qui le prolonge. | S8 | Le code suit le style PSR-12 ; **aucun fichier ne déclare `strict_types`**. Ajouter `declare(strict_types=1);` partout et un contrôle de style automatique. | Écart identifié |
 | D10 | La CNIL demande des jeux de données fictifs pour le développement et des mesures contre l'injection. | S11, S12 | Jeu de démonstration entièrement fictif (`db/demo/DonneesDemo.php`). Préciser dans le dossier : quelles données personnelles (nom, e-mail, rôle), durée de conservation, droit d'accès. | Partiellement appliqué |
-| D11 | Une facture doit porter un numéro unique, chronologique et continu ; la facturation électronique devient obligatoire par étapes à partir du 1er septembre 2026, avec de nouvelles mentions. | S13 | Écart : la numérotation actuelle `F-<année>-<n° de commande>` n'est pas continue si une commande est annulée sans facture. Passer à un compteur dédié par année. Vérifier la liste des mentions de S13 pour le cas d'un club. | Écart identifié |
+| D11 | Une facture doit porter un numéro unique, chronologique et continu ; la facturation électronique devient obligatoire par étapes à partir du 1er septembre 2026, avec de nouvelles mentions. | S13 | Numérotation par séquence annuelle continue (une commande annulée ne consomme aucun numéro). Mentions figées à l'émission : date, lieu, banque débitée, débiteur, mention de non-assujettissement à la TVA, tampon du club. Facture générée automatiquement au paiement. La facturation électronique reste hors périmètre. | Appliqué |
 | D12 | Les données de carte ne doivent pas transiter par nos serveurs ; PCI DSS impose de lourds contrôles sinon. | S14 | Paiement **simulé** derrière une interface (`PrestatairePaiement`) : aucune donnée de carte stockée. En production : intégration hébergée chez un prestataire, sans toucher à `PayerPanier`. | Appliqué (simulé) |
 | D13 | Le modèle C4 structure la documentation d'architecture. | S7 | Schémas du dossier de conception organisés en contexte / conteneurs / composants. | À faire |
 | D14 | La norme ISO 25010 donne le vocabulaire des exigences non fonctionnelles. | S10 | Les critères non fonctionnels (sécurité, performance, maintenabilité) du dossier sont nommés selon ses caractéristiques. | À faire |
 
-Bilan : 2 écarts de conformité à traiter avant toute mise en production (D9 `strict_types`, D11 numérotation des factures) et 1 évolution à planifier (D3 version de PHP).
+Bilan : 1 écart de conformité (D9 `strict_types`) et 1 évolution (D3 version de PHP) restent à traiter ; l'écart D11 sur la numérotation et les mentions des factures est corrigé.
 
 ## 7. Journal de veille
 
@@ -99,13 +114,13 @@ Bilan : 2 écarts de conformité à traiter avant toute mise en production (D9 `
 | 08/12/2026 | S1, S2 | Politique de support PHP : 2 ans actif + 2 ans sécurité ; PHP 8.4 en support actif jusqu'au 31/12/2026. | D3 au backlog |
 | 08/12/2026 | S3 | MySQL 8.4 est une LTS (5 ans premier niveau + 3 ans étendu). | D4 : choix confirmé |
 | 08/12/2026 | S9 | OWASP Top 10:2025 publié ; deux catégories nouvelles (chaîne d'approvisionnement, conditions exceptionnelles). | D5 à D8 |
-| 08/12/2026 | S13 | Facturation électronique obligatoire par étapes à partir du 01/09/2026 ; nouvelles mentions obligatoires. | D11 |
+| 08/12/2026 | S13 | Facturation électronique obligatoire par étapes à partir du 01/09/2026 ; nouvelles mentions obligatoires. | D11 : corrigé le jour même (séquence continue, mentions, tampon) |
 | 08/12/2026 | S11, S12 | Guide RGPD du développeur de la CNIL mis à jour en janvier 2025 ; recommandation de jeux de données fictifs. | D10 |
 | 08/12/2026 | S14 | PCI DSS v4.0 remplace la v3.2.1 depuis le 31/03/2024. | D12 |
 
 ## 8. Limites et reste à faire
 
-- **Capture d'écran** de l'abonnement aux flux (Cr1.4) : à ajouter par l'étudiant dans `docs/img/`.
+- **Abonnements** : méthode simulée (§2 bis), non configurée réellement ; à activer en conditions réelles.
 - **Dates précises de support de PHP 8.3** : à relire sur la page S1 le jour de la remise (la page se met à jour).
-- **Mentions de facture** : le cas d'une association vendant à ses membres peut différer (franchise de TVA, mentions particulières) ; à valider auprès du trésorier du club.
+- **Mentions de facture** : le modèle affiche la non-application de la TVA pour une association non assujettie ; ce point et l'identité de l'émetteur (club fictif) sont à valider auprès du trésorier avant tout usage réel.
 - **Veille continue** : ce document est une première passe ; le journal doit être alimenté chaque mois.
