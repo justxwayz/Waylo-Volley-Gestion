@@ -151,6 +151,8 @@ Comptes de démonstration : `joueur@waylo.local` / `membre1234` (6 commandes de 
 
 - [TP1 - Analyse de l'architecture](docs/TP1-analyse-architecture.md) : monolithe modulaire, avantages/inconvénients, coût d'un durcissement ou d'une extraction en service.
 - [TP2 - Vertical slices](docs/TP2-analyse-vertical-slice.md) : avantages/inconvénients, usage avec l'IA générative, cas de la boutique.
+- [Dossier de conception](docs/dossier-de-conception.md) : sommaire du BC01, architecture, infrastructure, matrice exigences. Détails : [veille](docs/veille.md), [besoins](docs/besoins.md), [faisabilité](docs/faisabilite.md), [technologies, performance et sécurité](docs/choix-technologiques.md), [données](docs/donnees.md), [flux](docs/flux.md), [plan de test](docs/plan-de-test.md).
+- Outils : `php tools/benchmark.php [facteur]` (temps de réponse des pages), `php tests/run.php` (tests).
 - [Contextes métier et langage](docs/contextes.md) et [ébauche des slides de l'oral](docs/slides/README.md).
 - Agents d'analyse : `.claude/agents/architecture-analyst.md` et `.claude/agents/vertical-slice-analyst.md`.
 
