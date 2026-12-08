@@ -102,4 +102,4 @@ Qualités nommées selon la norme ISO/IEC 25010 : adéquation fonctionnelle, per
 Voir les documents détaillés : `docs/choix-technologiques.md` (grille scorée, performance, sécurité), `docs/donnees.md` (MCD, MLD, dictionnaire), `docs/flux.md` (flux de données et séquences), `docs/plan-de-test.md` (stratégie, matrice, cas de test, critères d'acceptation).
 
 ## 10. Présentation orale
-Présentation de 12 slides pour un client non technique : voir `docs/presentation-client.md` (plan, messages et notes).
+Présentation de 13 slides pour un client non technique : voir `docs/presentation-client.md` (plan, messages et notes).
